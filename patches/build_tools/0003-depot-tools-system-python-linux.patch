@@ -1,0 +1,14 @@
+diff --git a/scripts/core_common/modules/v8_89.py b/scripts/core_common/modules/v8_89.py
+index dc94a83..62f6166 100644
+--- a/scripts/core_common/modules/v8_89.py
++++ b/scripts/core_common/modules/v8_89.py
+@@ -233,7 +233,8 @@ def make():
+   # fetch runs on the hermetic python of depot_tools, which change_bootstrap pins
+   # to 3.8, too old for fetch.py; the system python3 is used instead, and the
+   # bootstrap of the hermetic one is skipped
+-  if ("mac" == base.host_platform()):
++  # QuietByte: also on Linux - current depot_tools needs Python >= 3.9
++  if ("mac" == base.host_platform()) or ("linux" == base.host_platform()):
+     base.set_env("DEPOT_TOOLS_BOOTSTRAP_PYTHON3", "0")
+ 
+   if not base.is_dir("v8"):
