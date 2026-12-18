@@ -147,3 +147,19 @@ native dialog (`rfd` crate) and returns the chosen path.
 | `create_folder` | `name: String`, `parent_id: Option<String>`, `account: Option<String>` | `CmdResult<String>` | async |  |
 | `rename_folder` | `id: String`, `name: String` | `CmdResult<()>` | async |  |
 | `delete_folder` | `id: String` | `CmdResult<()>` | async |  |
+## Changes in v0.2 (2026-12-19, after review of graphite-mail draft PR #26)
+
+- `mailto` event payload is the **bare address** the Tauri app emits today (not a full mailto URL).
+- `sync_now`: the result comes back as the command response; the headless host **also** emits
+  `sync-finished` on SSE (Tauri UI keeps its current behaviour).
+- **Auth for SSE:** browsers cannot set headers on `EventSource`, so `GET /token-bootstrap` sets the token
+  as an `HttpOnly; SameSite=Strict; Path=/` cookie (`graphite_token`) and the server accepts **either** the
+  `X-Graphite-Token` header **or** that cookie on every endpoint, including `/events`. Never accept the
+  token as a URL query parameter (it would leak into logs and history).
+- `/token-bootstrap` answers only requests from 127.0.0.1 whose `Host` is `127.0.0.1:<port>` (DNS-rebinding
+  guard) and whose `Origin`, if present, is the server itself.
+- Attachments in Compose need real disk paths: use `POST /dialog/open` (native `rfd` dialog in graphite-core);
+  the `<input type=file>` fallback is not enough for attachments.
+- Windows opening uses `ShellExecute` via the `open` crate (accepted).
+- Note for later (not blocking): graphite-core currently links Tauri through `host.rs`; feature-gating that
+  out of the headless binary can come in a later step.
