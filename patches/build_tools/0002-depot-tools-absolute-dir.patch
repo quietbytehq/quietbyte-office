@@ -1,0 +1,15 @@
+diff --git a/scripts/core_common/modules/v8_89.py b/scripts/core_common/modules/v8_89.py
+index 26a7e59..dc94a83 100644
+--- a/scripts/core_common/modules/v8_89.py
++++ b/scripts/core_common/modules/v8_89.py
+@@ -221,6 +221,10 @@ def make():
+     change_bootstrap()
+ 
+   os.environ["PATH"] = base_dir + "/depot_tools" + os.pathsep + os.environ["PATH"]
++  # QuietByte: absolute DEPOT_TOOLS_DIR (a relative one breaks bootstrap_python3/cipd after it
++  # changes directory) and no depot_tools self-update (reproducible, keeps change_bootstrap edits)
++  os.environ["DEPOT_TOOLS_DIR"] = os.path.abspath(base_dir + "/depot_tools")
++  os.environ["DEPOT_TOOLS_UPDATE"] = "0"
+ 
+   if ("windows" == base.host_platform()):
+     base.set_env("DEPOT_TOOLS_WIN_TOOLCHAIN", "0")

@@ -10,9 +10,11 @@ if [ -d build_tools ] && [ ! -d src/build_tools ]; then mv build_tools src/; fi
 cd src/build_tools
 git fetch --tags -q origin
 git checkout -q "$TAG"
-if git apply --check "$ROOT/patches/build_tools/0001-cap-build-jobs.patch" 2>/dev/null; then
-  git apply "$ROOT/patches/build_tools/0001-cap-build-jobs.patch"; echo "patch applied"
-else echo "patch already applied (or does not apply): check git diff"; fi
+for p in "$ROOT"/patches/build_tools/*.patch; do
+  if git apply --check "$p" 2>/dev/null; then git apply "$p"; echo "applied $(basename "$p")"
+  elif git apply --reverse --check "$p" 2>/dev/null; then echo "already applied $(basename "$p")"
+  else echo "STOP: $(basename "$p") does not apply"; exit 1; fi
+done
 cd "$ROOT"
 docker build -q -t qb-builder --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" docker/
 docker inspect qb-build >/dev/null 2>&1 || docker run -d --name qb-build \
