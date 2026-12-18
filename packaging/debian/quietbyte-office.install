@@ -1,0 +1,23 @@
+# QuietByte Office payload. Paths are relative to the source tree root,
+# and destinations are relative to the package root.
+#
+# TODO: replace TODO-build-output/ with the real build output directory
+# and confirm the placeholder binary names below. Add every remaining
+# payload file (libraries, resources, locales, license texts) here.
+# Do not remove or replace ONLYOFFICE logos or legal notices in the
+# payload, and do not add any other logos.
+TODO-build-output/quietbyte-office opt/quietbyte-office/
+TODO-build-output/graphite-core opt/quietbyte-office/
+
+# Desktop integration.
+packaging/linux/quietbyte-documents.desktop usr/share/applications/
+packaging/linux/quietbyte-spreadsheets.desktop usr/share/applications/
+packaging/linux/quietbyte-presentations.desktop usr/share/applications/
+packaging/linux/quietbyte-pdf.desktop usr/share/applications/
+packaging/linux/quietbyte-mail.desktop usr/share/applications/
+
+# graphite-core systemd user unit (starts at login; see postinst).
+packaging/debian/graphite-core.service usr/lib/systemd/user/
+
+# License notices.
+packaging/NOTICE usr/share/doc/quietbyte-office/

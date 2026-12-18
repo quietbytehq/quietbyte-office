@@ -1,0 +1,61 @@
+QuietByte Office
+================
+
+TODO: add the copyright holder(s) and year(s) for QuietByte Office.
+
+QuietByte Office is a modified fork of the ONLYOFFICE Desktop Editors
+with an additional Mail component powered by Graphite Mail.
+
+ONLYOFFICE Desktop Editors
+--------------------------
+
+The document, spreadsheet, presentation and PDF editors in QuietByte
+Office are based on ONLYOFFICE Desktop Editors by Ascensio System SIA
+and have been modified.
+
+ONLYOFFICE Desktop Editors is licensed under the GNU Affero General
+Public License version 3 (AGPL v3) with ONLYOFFICE's additional terms.
+
+TODO: reproduce the full AGPL v3 license text, or state exactly where
+it is shipped with the product, before any release.
+
+TODO: reproduce ONLYOFFICE's additional terms verbatim here before any
+release. Do not paraphrase them, and do not remove or replace any
+ONLYOFFICE logos or legal notices in the product.
+
+TODO: add the location where the corresponding source code for
+QuietByte Office can be obtained.
+
+Graphite Mail
+-------------
+
+The Mail component is powered by Graphite Mail
+(github.com/quietbytehq/graphite-mail).
+
+TODO: add the copyright holder(s) and year(s) for Graphite Mail,
+copied from its upstream notices.
+
+Graphite Mail is licensed under the Apache License, Version 2.0.
+You may obtain a copy of the License at:
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+implied. See the License for the specific language governing
+permissions and limitations under the License.
+
+TODO: ship the full Apache License 2.0 text with the product, or state
+exactly where it is shipped.
+
+Trademarks and third-party components
+-------------------------------------
+
+ONLYOFFICE and all other product names, logos and trademarks are the
+property of their respective owners. This packaging adds no logos and
+removes or replaces none.
+
+TODO: complete the inventory of third-party components shipped in the
+payload, with their copyright notices and licenses, before any
+release.

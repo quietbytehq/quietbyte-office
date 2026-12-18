@@ -1,0 +1,23 @@
+#!/bin/sh
+# Enable the graphite-core systemd user unit for all users, so it starts
+# at login. This does not start it in already-running user sessions;
+# users can start it immediately with: systemctl --user start graphite-core
+set -e
+
+case "$1" in
+    configure)
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl --global enable graphite-core.service || true
+        fi
+        ;;
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+    *)
+        echo "postinst called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

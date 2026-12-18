@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+# QuietByte Office Debian packaging skeleton.
+#
+# TODO: this skeleton packages a prebuilt payload from TODO-build-output/
+# (see quietbyte-office.install). Replace that placeholder with the real
+# build output, or replace the no-op overrides below with the real build
+# commands, before any release build.
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	# TODO: configure the real build here, if any.
+
+override_dh_auto_build:
+	# TODO: build the editors and graphite-core here, if they are not
+	# supplied as a prebuilt payload.
+
+override_dh_auto_test:
+	# TODO: run the upstream test suite here, if one exists.
+
+# TODO: decide whether stripping is safe for the shipped binaries.
+# Do not strip signed or otherwise integrity-checked binaries without
+# confirming that doing so does not break them.

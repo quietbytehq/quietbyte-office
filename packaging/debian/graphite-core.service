@@ -1,0 +1,23 @@
+[Unit]
+Description=Graphite Mail core service for QuietByte Office
+# TODO: add a Documentation= URL once one exists.
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# TODO: confirm the placeholder binary name and that it stays in the
+# foreground (Type=simple). graphite-core takes no host/port flags:
+# it always binds 127.0.0.1 only, and the port comes from the
+# GRAPHITE_CORE_PORT environment variable (default 47610).
+Environment=GRAPHITE_CORE_PORT=47610
+ExecStart=/opt/quietbyte-office/graphite-core
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+# TODO: add further sandboxing only after checking what graphite-core
+# needs (mail store, credentials, network). Do not guess restrictions
+# that could break sign-in or sync.
+
+[Install]
+WantedBy=default.target

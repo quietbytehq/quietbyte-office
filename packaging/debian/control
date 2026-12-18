@@ -1,0 +1,27 @@
+Source: quietbyte-office
+Section: editors
+Priority: optional
+# TODO: replace TODO-maintainer-email once the public maintainer
+# address is decided.
+Maintainer: Quiet Byte <TODO-maintainer-email>
+Build-Depends: debhelper-compat (= 13)
+# TODO: confirm the current Debian Policy version before release.
+Standards-Version: 4.6.2
+# TODO: add the project Homepage URL once it exists.
+Rules-Requires-Root: no
+
+Package: quietbyte-office
+# TODO: confirm supported architectures (for example, whether arm64 is built).
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, systemd
+# TODO: add the real runtime dependencies of the editor and graphite-core
+# binaries once the payload is known. Do not guess library package names.
+Description: QuietByte Office document editors with Graphite Mail
+ QuietByte Office is a modified fork of the ONLYOFFICE Desktop Editors
+ (documents, spreadsheets, presentations and PDF) with an additional
+ Mail component powered by Graphite Mail.
+ .
+ The editors are based on ONLYOFFICE by Ascensio System SIA and are
+ licensed under the GNU Affero General Public License version 3 with
+ ONLYOFFICE's additional terms. Graphite Mail is licensed under the
+ Apache License 2.0. See the packaged NOTICE and copyright files.

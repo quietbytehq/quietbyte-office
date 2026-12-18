@@ -1,0 +1,22 @@
+#!/bin/sh
+# Disable the graphite-core systemd user unit on removal (not on upgrade),
+# so it no longer starts at login.
+set -e
+
+case "$1" in
+    remove|deconfigure)
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl --global disable graphite-core.service || true
+        fi
+        ;;
+    upgrade|failed-upgrade)
+        ;;
+    *)
+        echo "prerm called with unknown argument '$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

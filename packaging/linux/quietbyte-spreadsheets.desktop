@@ -1,0 +1,17 @@
+[Desktop Entry]
+# TODO: replace TODO-FLAG with the real start-mode flag for Spreadsheets,
+# confirm the placeholder binary path, and set Icon to the shipped icon
+# name. Do not remove or replace ONLYOFFICE logos or legal notices,
+# and do not add any other logos.
+Type=Application
+Name=QuietByte Spreadsheets
+GenericName=Spreadsheet
+Comment=Create and edit spreadsheets with QuietByte Office
+Exec=/opt/quietbyte-office/quietbyte-office TODO-FLAG %F
+Icon=TODO-quietbyte-spreadsheets
+Terminal=false
+Categories=Office;Spreadsheet;
+MimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;
+Keywords=spreadsheet;sheet;xlsx;ods;
+StartupNotify=true
+X-QuietByte-Start-Mode=spreadsheets
