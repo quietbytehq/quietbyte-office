@@ -1,0 +1,65 @@
+# QuietByte Office: project plan
+
+**Goal:** one desktop app with the full ONLYOFFICE suite (Documents, Spreadsheets,
+Presentations, PDF and forms) plus a **Mail tab** (Graphite Mail) in the same window.
+Linux first, Windows second.
+
+**Project lead / PM:** Claude (claude.ai chat). Faisal approves merges, releases and
+anything that changes shared infrastructure.
+
+## How it fits together
+
+```
+QuietByte Office  =  fork of ONLYOFFICE desktop-apps (AGPL v3)
+   ├─ Doc / Sheet / Slide / PDF tabs        (upstream, unchanged)
+   ├─ Start page (SolidJS)                   + "Mail" tile, + QuietByte branding
+   ├─ providers/graphite/config.json         Mail registered like a cloud provider
+   └─ Mail tab  → http://127.0.0.1:47610/    Graphite web UI served by graphite-core
+graphite-core   =  Graphite's Rust backend as a local service (Apache 2.0)
+                   HTTP + SSE API per CONTRACT.md
+```
+
+Licensing: the combined app is AGPL v3. Graphite stays Apache 2.0 (Apache → AGPL is
+allowed). ONLYOFFICE logo/notices stay in the editors; product is "QuietByte Office,
+editors powered by ONLYOFFICE".
+
+## Team and ownership
+
+| Agent | Where it works | Owns | Never touches |
+|---|---|---|---|
+| Claude Code | dev VM faisal-dev (`~/projects/quietbyte-office`) | ONLYOFFICE fork, Mail tab, start page, integration, final merge | Graphite repo except reviewing PRs |
+| Codex | `quietbytehq/graphite-mail`, branch `core-service` | `graphite-core` service + `bridge.ts` shim + tests | The ONLYOFFICE fork, the build container |
+| Muse | `quietbytehq/quietbyte-office-packaging` (new repo) | .deb metapackage, Windows installer script, .desktop files, icons, docs, test checklists | Any application source code |
+
+Rules:
+1. CONTRACT.md is the only interface between Codex's and Claude Code's work. Changes go through Claude.
+2. One owner per repo/branch. All changes come in as pull requests; Faisal merges.
+3. Only Claude (lead) runs builds on the dev VM, under Faisal's VM build rules. Nobody else builds there.
+4. If an agent's output breaks another's work, the finder writes a paste-ready fix prompt for the owner; Claude relays it.
+
+## Phases
+
+| # | Phase | Owner | Depends on | Estimate | Done when |
+|---|---|---|---|---|---|
+| 0 | Contract + briefs | Claude | — | done | This folder exists |
+| 1 | Spike: build desktop-apps from source; prove a local page opens as a tab | Claude Code | 0 | 1 week | Screenshot of a localhost page in an ONLYOFFICE tab, build steps written down |
+| 2 | `graphite-core` + `bridge.ts` | Codex | 0 | 1–2 weeks | Graphite UI works in a plain browser at 127.0.0.1:47610 with real mail; standalone Tauri app still works |
+| 3 | Packaging skeleton | Muse | 0 | 1 week (parallel) | .deb metapackage + .desktop files install cleanly on Ubuntu |
+| 4 | Mail tab + start-page tile | Claude Code | 1, 2 | 1–2 weeks | Mail opens as a tab from the start page |
+| 5 | Integration: attachments open as sibling tabs, "Send by email" from editors, shared theme | Claude Code (+Codex for core side) | 4 | 2–3 weeks | Round trip email → edit → reply works in one window |
+| 6 | Windows build + installer, release v0.1 | Claude Code + Muse | 5 | 1–2 weeks | Installers on GitHub releases |
+
+Target: v0.1 in about 4–6 weeks of part-time work.
+
+## Open questions (Phase 1 answers these)
+
+- Can a `providers/` entry point at `http://127.0.0.1:47610` and open it as a full tab, or
+  does the Mail tab need a small change in the native shell?
+- How long the first build takes and its real disk and RAM peak on faisal-dev.
+- Can the start page (SolidJS, `common/loginpage`) be built and swapped in without a full native rebuild?
+
+## Status log
+
+- 2026-12-18: Milestone 0 done (build docs, licence, VM check). Decisions: build in Docker (ubuntu:24.04) on faisal-dev, pinned to ONLYOFFICE v10.0.0.176, 6 jobs, later builds with --update=0 --clean=0.
+- 2026-12-14: Graphite confirmed Tauri 2 + React (web UI), Apache 2.0, 75 backend commands, 4 events.
+  ONLYOFFICE start page confirmed SolidJS with data-driven `providers/*.json`. Web route chosen.

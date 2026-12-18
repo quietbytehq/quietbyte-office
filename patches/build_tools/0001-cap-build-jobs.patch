@@ -1,0 +1,44 @@
+diff --git a/scripts/core_common/modules/v8.py b/scripts/core_common/modules/v8.py
+index b016da8..292aacf 100644
+--- a/scripts/core_common/modules/v8.py
++++ b/scripts/core_common/modules/v8.py
+@@ -167,7 +167,7 @@ def make():
+ 
+   if config.check_option("platform", "linux_64"):
+     base.cmd2("gn", ["gen", "out.gn/linux_64", "--args=\"is_debug=false " + base_args64 + " is_clang=" + is_use_clang() + " use_sysroot=false treat_warnings_as_errors=false\""])
+-    base.cmd("ninja", ["-C", "out.gn/linux_64"])
++    base.cmd("ninja", ["-C", "out.gn/linux_64"] + (["-j", os.environ["QB_JOBS"]] if "QB_JOBS" in os.environ else []))
+ 
+   if config.check_option("platform", "linux_32"):
+     base.cmd2("gn", ["gen", "out.gn/linux_32", "--args=\"is_debug=false " + base_args32 + " is_clang=" + is_use_clang() + " use_sysroot=false treat_warnings_as_errors=false\""])
+diff --git a/scripts/core_common/modules/v8_89.py b/scripts/core_common/modules/v8_89.py
+index 26b9505..26a7e59 100644
+--- a/scripts/core_common/modules/v8_89.py
++++ b/scripts/core_common/modules/v8_89.py
+@@ -309,11 +309,11 @@ def make():
+       base.cmd2("gn", ["gen", "out.gn/linux_64", make_args(gn_args, "linux")], False)
+       os.environ["PKG_CONFIG_PATH"] = pkg_old
+ 
+-      base.cmd2("ninja", ["-C", "out.gn/linux_64"], False)
++      base.cmd2("ninja", ["-C", "out.gn/linux_64"] + (["-j", os.environ["QB_JOBS"]] if "QB_JOBS" in os.environ else []), False)
+       base.restore_sysroot_env()
+     else:
+       base.cmd2("gn", ["gen", "out.gn/linux_64", make_args(gn_args, "linux")], False)
+-      base.cmd2("ninja", ["-C", "out.gn/linux_64"], False)
++      base.cmd2("ninja", ["-C", "out.gn/linux_64"] + (["-j", os.environ["QB_JOBS"]] if "QB_JOBS" in os.environ else []), False)
+ 
+ 
+   if config.check_option("platform", "linux_32"):
+diff --git a/scripts/qmake.py b/scripts/qmake.py
+index 921934e..5db098f 100644
+--- a/scripts/qmake.py
++++ b/scripts/qmake.py
+@@ -20,7 +20,7 @@ def get_make_file_suffix(platform):
+ 
+ def get_j_num():
+   if ("0" != config.option("multiprocess")):
+-    return ["-j" + str(multiprocessing.cpu_count())]
++    return ["-j" + os.environ.get("QB_JOBS", str(multiprocessing.cpu_count()))]
+   return []
+ 
+ def check_support_platform(platform):
