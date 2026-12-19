@@ -60,6 +60,8 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 
 ## Status log
 
+- 2026-12-19 11:05 PKT: Phase 2 DONE. graphite-core + browser bridge merged into quietbytehq/graphite-mail (PR #26, by Codex, reviewed by Claude). Verified by Faisal on his laptop with his real account (sign-in, mail, send, attachments, calendar) at http://127.0.0.1:47610. Packaging skeleton (Phase 3, Muse) committed. Next: Milestone 2 = OnlyOffice build on the laptop + Mail tab via the provider route.
+
 - 2026-12-19 01:25 PKT: Milestone 1b DONE. First full ONLYOFFICE Desktop build (v10.0.0.176) succeeded on faisal-dev in Docker after build_tools patches 0002+0003 and the official ninja 1.12.1. Output: src/build_tools/out/linux_64/onlyoffice/desktopeditors (1.8 GB). src/ = 38 GB. V8 + core compile took about 1h20m at 6 jobs.
 
 - 2026-12-18: Milestone 0 done (build docs, licence, VM check). Decisions: build in Docker (ubuntu:24.04) on faisal-dev, pinned to ONLYOFFICE v10.0.0.176, 6 jobs, later builds with --update=0 --clean=0.
