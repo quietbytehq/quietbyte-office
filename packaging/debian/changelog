@@ -3,4 +3,4 @@ quietbyte-office (0.1.0-1) UNRELEASED; urgency=medium
   * Initial Debian/Ubuntu packaging skeleton.
   * TODO: set the real upstream version and distribution before release.
 
- -- Quiet Byte <TODO-maintainer-email>  Fri, 18 Dec 2026 20:06:15 +0500
+ -- Quiet Byte <hello@quietbytehq.uk>  Fri, 18 Dec 2026 20:06:15 +0500
