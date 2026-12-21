@@ -4,11 +4,11 @@
 # name. Do not remove or replace ONLYOFFICE logos or legal notices,
 # and do not add any other logos.
 Type=Application
-Name=QuietByte Documents
+Name=QuietByte Write
 GenericName=Word Processor
 Comment=Create and edit documents with QuietByte Office
 Exec=/opt/quietbyte-office/quietbyte-office TODO-FLAG %F
-Icon=TODO-quietbyte-documents
+Icon=TODO-quietbyte-write
 Terminal=false
 Categories=Office;WordProcessor;
 MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;

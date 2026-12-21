@@ -4,11 +4,11 @@
 # name. Do not remove or replace ONLYOFFICE logos or legal notices,
 # and do not add any other logos.
 Type=Application
-Name=QuietByte Spreadsheets
+Name=QuietByte Ledger
 GenericName=Spreadsheet
 Comment=Create and edit spreadsheets with QuietByte Office
 Exec=/opt/quietbyte-office/quietbyte-office TODO-FLAG %F
-Icon=TODO-quietbyte-spreadsheets
+Icon=TODO-quietbyte-ledger
 Terminal=false
 Categories=Office;Spreadsheet;
 MimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/vnd.oasis.opendocument.spreadsheet;

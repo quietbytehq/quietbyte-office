@@ -55,7 +55,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "autostart"; Description: "Start graphite-core (Graphite Mail service) at login"; GroupDescription: "Additional options:"
 Name: "fileassoc"; Description: "Register QuietByte Office for documents, spreadsheets, presentations and PDF files"; GroupDescription: "Additional options:"
-Name: "mailto"; Description: "Register QuietByte Mail as an email app (mailto links)"; GroupDescription: "Additional options:"
+Name: "mailto"; Description: "Register QuietByte Post as an email app (mailto links)"; GroupDescription: "Additional options:"
 
 [Files]
 ; TODO: replace TODO-build-output with the real Windows build output.
@@ -66,11 +66,11 @@ Source: "..\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}\QuietByte Documents"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Create and edit documents"
-Name: "{autoprograms}\{#MyAppName}\QuietByte Spreadsheets"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Create and edit spreadsheets"
-Name: "{autoprograms}\{#MyAppName}\QuietByte Presentations"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Create and edit presentations"
-Name: "{autoprograms}\{#MyAppName}\QuietByte PDF"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "View and edit PDF files"
-Name: "{autoprograms}\{#MyAppName}\QuietByte Mail"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Read and write email, powered by Graphite Mail"
+Name: "{autoprograms}\{#MyAppName}\QuietByte Write"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Create and edit documents"
+Name: "{autoprograms}\{#MyAppName}\QuietByte Ledger"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Create and edit spreadsheets"
+Name: "{autoprograms}\{#MyAppName}\QuietByte Deck"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Create and edit presentations"
+Name: "{autoprograms}\{#MyAppName}\QuietByte Proof"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "View and edit PDF files"
+Name: "{autoprograms}\{#MyAppName}\QuietByte Post"; Filename: "{app}\{#MyAppExeName}"; Parameters: "TODO-FLAG"; WorkingDir: "{app}"; Comment: "Read and write email, powered by Graphite Mail"
 
 [Registry]
 ; --- graphite-core at login (per-user Run entry) ---
@@ -98,22 +98,22 @@ Root: HKCU; Subkey: "Software\Classes\.pptx\OpenWithProgids"; ValueType: string;
 Root: HKCU; Subkey: "Software\Classes\.odp\OpenWithProgids"; ValueType: string; ValueName: "QuietByteOffice.Presentation"; ValueData: ""; Tasks: fileassoc; Flags: uninsdeletevalue
 
 ; --- PDF (.pdf) ---
-Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Pdf"; ValueType: string; ValueName: ""; ValueData: "QuietByte PDF"; Tasks: fileassoc; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Pdf"; ValueType: string; ValueName: ""; ValueData: "QuietByte Proof"; Tasks: fileassoc; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Pdf\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"; Tasks: fileassoc
 Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Pdf\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" TODO-FLAG ""%1"""; Tasks: fileassoc
 Root: HKCU; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "QuietByteOffice.Pdf"; ValueData: ""; Tasks: fileassoc; Flags: uninsdeletevalue
 
 ; --- Mail (mailto:) ---
-; Registers QuietByte Mail as a mail client. The user still chooses the
+; Registers QuietByte Post as a mail client. The user still chooses the
 ; default email app in Windows Settings; setup cannot force that choice.
-Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Mailto"; ValueType: string; ValueName: ""; ValueData: "QuietByte Mail Link"; Tasks: mailto; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Mailto"; ValueType: string; ValueName: ""; ValueData: "QuietByte Post Link"; Tasks: mailto; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Mailto\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"; Tasks: mailto
 Root: HKCU; Subkey: "Software\Classes\QuietByteOffice.Mailto\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" TODO-FLAG ""%1"""; Tasks: mailto
-Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Mail"; ValueType: string; ValueName: ""; ValueData: "QuietByte Mail"; Tasks: mailto; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Mail\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "QuietByte Mail"; Tasks: mailto
-Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Mail\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Email in QuietByte Office, powered by Graphite Mail"; Tasks: mailto
-Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Mail\Capabilities\URLAssociations"; ValueType: string; ValueName: "mailto"; ValueData: "QuietByteOffice.Mailto"; Tasks: mailto
-Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "QuietByte Mail"; ValueData: "Software\Clients\Mail\QuietByte Mail\Capabilities"; Tasks: mailto; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Post"; ValueType: string; ValueName: ""; ValueData: "QuietByte Post"; Tasks: mailto; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Post\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "QuietByte Post"; Tasks: mailto
+Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Post\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Email in QuietByte Office, powered by Graphite Mail"; Tasks: mailto
+Root: HKCU; Subkey: "Software\Clients\Mail\QuietByte Post\Capabilities\URLAssociations"; ValueType: string; ValueName: "mailto"; ValueData: "QuietByteOffice.Mailto"; Tasks: mailto
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "QuietByte Post"; ValueData: "Software\Clients\Mail\QuietByte Post\Capabilities"; Tasks: mailto; Flags: uninsdeletevalue
 
 [Run]
 ; TODO: confirm whether graphite-core should also start right after

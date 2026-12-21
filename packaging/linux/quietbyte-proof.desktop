@@ -4,11 +4,11 @@
 # name. Do not remove or replace ONLYOFFICE logos or legal notices,
 # and do not add any other logos.
 Type=Application
-Name=QuietByte PDF
+Name=QuietByte Proof
 GenericName=PDF Editor
 Comment=View and edit PDF files with QuietByte Office
 Exec=/opt/quietbyte-office/quietbyte-office TODO-FLAG %F
-Icon=TODO-quietbyte-pdf
+Icon=TODO-quietbyte-proof
 Terminal=false
 Categories=Office;Viewer;
 MimeType=application/pdf;

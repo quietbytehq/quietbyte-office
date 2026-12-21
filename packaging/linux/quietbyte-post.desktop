@@ -4,11 +4,11 @@
 # name. Do not remove or replace ONLYOFFICE logos or legal notices,
 # and do not add any other logos.
 Type=Application
-Name=QuietByte Mail
+Name=QuietByte Post
 GenericName=Email Client
 Comment=Read and write email with QuietByte Office, powered by Graphite Mail
 Exec=/opt/quietbyte-office/quietbyte-office TODO-FLAG %u
-Icon=TODO-quietbyte-mail
+Icon=TODO-quietbyte-post
 Terminal=false
 Categories=Network;Email;Office;
 MimeType=x-scheme-handler/mailto;

@@ -4,11 +4,11 @@
 # name. Do not remove or replace ONLYOFFICE logos or legal notices,
 # and do not add any other logos.
 Type=Application
-Name=QuietByte Presentations
+Name=QuietByte Deck
 GenericName=Presentation
 Comment=Create and edit presentations with QuietByte Office
 Exec=/opt/quietbyte-office/quietbyte-office TODO-FLAG %F
-Icon=TODO-quietbyte-presentations
+Icon=TODO-quietbyte-deck
 Terminal=false
 Categories=Office;Presentation;
 MimeType=application/vnd.openxmlformats-officedocument.presentationml.presentation;application/vnd.oasis.opendocument.presentation;
