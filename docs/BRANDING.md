@@ -23,3 +23,9 @@
 One family: same shape and style, one colour per app, one simple symbol each
 (Write: pen, Ledger: grid, Deck: easel or stacked slides, Proof: page with a tick, Post: envelope).
 Style reference: the Ferry icon in quietbytehq/ferry.
+
+## Icons (added 2026-12-21)
+Chosen set: rounded-square tiles, white symbols. Source SVGs in packaging/icons/scalable/.
+Write blue (page + pen nib), Ledger green (grid), Deck light orange (slide + bar chart),
+Proof red (page + tick), Post yellow (envelope). Installed to hicolor/scalable/apps.
+PNG sizes and Windows .ico are generated at packaging time (TODO).

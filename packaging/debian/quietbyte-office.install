@@ -16,6 +16,13 @@ packaging/linux/quietbyte-deck.desktop usr/share/applications/
 packaging/linux/quietbyte-proof.desktop usr/share/applications/
 packaging/linux/quietbyte-post.desktop usr/share/applications/
 
+# App icons (QuietByte artwork, ours; ONLYOFFICE logos inside the editors are untouched).
+packaging/icons/scalable/quietbyte-write.svg usr/share/icons/hicolor/scalable/apps/
+packaging/icons/scalable/quietbyte-ledger.svg usr/share/icons/hicolor/scalable/apps/
+packaging/icons/scalable/quietbyte-deck.svg usr/share/icons/hicolor/scalable/apps/
+packaging/icons/scalable/quietbyte-proof.svg usr/share/icons/hicolor/scalable/apps/
+packaging/icons/scalable/quietbyte-post.svg usr/share/icons/hicolor/scalable/apps/
+
 # graphite-core systemd user unit (starts at login; see postinst).
 packaging/debian/graphite-core.service usr/lib/systemd/user/
 
