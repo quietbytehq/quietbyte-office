@@ -1,0 +1,41 @@
+diff --git a/win-linux/src/cascapplicationmanagerwrapper.cpp b/win-linux/src/cascapplicationmanagerwrapper.cpp
+index 9f2718222..24ea9fa18 100644
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -1136,7 +1136,16 @@ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& v
+     std::wstring app_command = app_scheme + L"//command/";
+     std::vector<std::wstring> vec_window_actions;
+ 
++    // QuietByte Office (2026-12-21): --open-mail[=URL] opens the Graphite Mail
++    // provider as a tab in the main window (default http://127.0.0.1:47610).
++    std::wstring qb_open_mail;
++
+     for (const auto& arg: vargs) {
++        if ( arg == L"--open-mail" || arg.rfind(L"--open-mail=", 0) == 0 ) {
++            qb_open_mail = arg.size() > 12 ? arg.substr(12) : L"http://127.0.0.1:47610";
++            continue;
++        }
++
+         COpenOptions open_opts;
+         open_opts.name = QCoreApplication::translate("CAscTabWidget", "Document");
+         open_opts.srctype = AscEditorType::etUndefined;
+@@ -1299,6 +1308,19 @@ void CAscApplicationManagerWrapper::handleInputCmd(const std::vector<wstring>& v
+         }
+     }
+ 
++    if ( !qb_open_mail.empty() ) {
++        QString qb_json = Utils::stringifyJson(QJsonObject{
++            {"portal", QString::fromStdWString(qb_open_mail)},
++            {"provider", "graphite"},
++            {"entrypage", "/"},
++            {"title", "Mail"}});
++        QTimer::singleShot(0, &_app, [qb_json]{
++            CAscApplicationManagerWrapper& app = CAscApplicationManagerWrapper::getInstance();
++            app.gotoMainWindow();
++            app.mainWindow()->onPortalOpen(qb_json);
++        });
++    }
++
+     if ( !vec_window_actions.empty() ) {
+         QTimer::singleShot(0, &_app, [vec_window_actions]{
+             CAscApplicationManagerWrapper::getInstance().handleDeeplinkActions(vec_window_actions);
