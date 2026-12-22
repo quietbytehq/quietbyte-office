@@ -28,3 +28,6 @@ packaging/debian/graphite-core.service usr/lib/systemd/user/
 
 # License notices.
 packaging/NOTICE usr/share/doc/quietbyte-office/
+
+# Graphite Mail connection (shown as QuietByte Post inside the editors).
+packaging/onlyoffice/providers/graphite opt/quietbyte-office/providers/

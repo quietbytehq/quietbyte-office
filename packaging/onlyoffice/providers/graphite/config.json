@@ -1,0 +1,14 @@
+{
+  "provider": "graphite",
+  "name": "QuietByte Post",
+  "entryPage": "http://127.0.0.1:47610",
+  "startPage": "/",
+  "check": { "url": "/health" },
+  "editorPage": "regex:^$",
+  "editorFrameSize": "finite",
+  "order": 1,
+  "icons": {
+    "themeLight": { "listicon": "assets/listicon.svg", "buttonlogo": "assets/buttonlogo.svg" },
+    "themeDark": { "listicon": "assets/listicon_dark.svg", "buttonlogo": "assets/buttonlogo_dark.svg" }
+  }
+}
