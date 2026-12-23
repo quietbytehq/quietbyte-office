@@ -11,9 +11,11 @@ mkdir -p "$HOME/build-logs"
 LOG="$HOME/build-logs/quietbyte-office-installtest-$(date +%Y%m%d-%H%M).log"
 exec > >(tee "$LOG") 2>&1
 
+SHOTS="$HOME/build-logs/installtest-shots-$(date +%Y%m%d-%H%M)"; mkdir -p "$SHOTS"
 for IMG in "${IMAGES[@]}"; do
   echo "=================== $IMG"
-  docker run --rm --cpus=4 --memory=6g -v "$DEB:/tmp/qb.deb:ro" "$IMG" bash -euo pipefail -c '
+  TAG=${IMG//[:\/]/-}
+  docker run --rm --cpus=4 --memory=6g -e TAG="$TAG" -v "$SHOTS:/out" -v "$DEB:/tmp/qb.deb:ro" "$IMG" bash -euo pipefail -c '
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
     echo "== apt install"
@@ -31,6 +33,7 @@ for IMG in "${IMAGES[@]}"; do
     echo "== files"
     ls /usr/share/applications/quietbyte-*.desktop /usr/share/icons/hicolor/scalable/apps/quietbyte-*.svg /usr/lib/systemd/user/graphite-core.service
     test -L /etc/systemd/user/default.target.wants/graphite-core.service && echo "service enabled for all users"
+    if [ -e /opt/quietbyte-office/quietbyte/splash.png ]; then echo "splash: $(cat /opt/quietbyte-office/quietbyte/version)"; fi
     echo "== graphite-core /health"
     apt-get install -y -qq curl >/dev/null 2>&1
     mkdir -p -m 700 /tmp/xdg-run  # a desktop session (and systemd --user) always sets XDG_RUNTIME_DIR
@@ -45,6 +48,15 @@ for IMG in "${IMAGES[@]}"; do
     tail -3 /tmp/ed.log
     if grep -q "exit=124" /tmp/ed.log; then echo "PASS: editors still running after 25 s (stopped by timeout)";
     else echo "FAIL: editors exited early"; grep -iE "error|cannot|could not" /tmp/ed.log | head -10; exit 1; fi
+    echo "== screenshots"
+    apt-get install -y -qq x11-apps imagemagick >/dev/null 2>&1 || true
+    if command -v xwd >/dev/null && command -v convert >/dev/null; then
+      su tester -c "Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 1; export DISPLAY=:99; cd /tmp;
+                    /opt/quietbyte-office/quietbyte-office >/tmp/shot.log 2>&1 & sleep 0.6; xwd -root -silent > /tmp/s1.xwd;
+                    sleep 0.9; xwd -root -silent > /tmp/s2.xwd; sleep 7; xwd -root -silent > /tmp/s3.xwd" || true
+      for n in 1 2 3; do convert /tmp/s$n.xwd /out/$TAG-shot$n.png 2>/dev/null || true; done
+      ls /out | grep "$TAG" || echo "no screenshots"
+    fi
   '
   echo "=================== $IMG: ALL CHECKS PASSED"
 done
