@@ -97,3 +97,13 @@ Target: v0.1 in about 4–6 weeks of part-time work.
   test3 contains graphite-core from the local merge of the three Graphite Mail branches (before the rusqlite update).
 - **Name check**: docs/NAME-CHECK.md. Ledger and Proof are the riskiest names.
 - Waiting for Faisal: merge the three Graphite Mail PRs; install test3 in the office; set Post as the mailto handler.
+
+### 2026-12-23 22:40 PKT: test4
+- `quietbyte-office_0.1.0~test4_amd64.deb` (719 MB, sha256 3144beaf...5565): patch 0006 (splash B with moving
+  stripe and live version, About notice for the modified version, launcher options passed to a running app),
+  QuietByte Office suite icon + launcher, Graphite Mail qbo-integration (hide window buttons, security: npm 0 /
+  cargo 0, ?mailto=), graphite-core with rusqlite 0.44.
+- Install test passed on clean ubuntu:24.04 and ubuntu:26.04; screenshots under Xvfb show the splash
+  ("Version 0.1.0 test4", stripe moving), then the start page.
+- Small polish idea: the splash closes as soon as the main window appears, while the start page is still white
+  for about a second; could stay until the start page has loaded.
