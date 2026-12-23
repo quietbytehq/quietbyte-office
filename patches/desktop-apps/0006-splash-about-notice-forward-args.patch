@@ -1,0 +1,162 @@
+--- a/win-linux/src/main.cpp
++++ b/win-linux/src/main.cpp
+@@ -41,6 +41,7 @@
+ # include "components/cmessage.h"
+ # include <unistd.h>
+ #endif
++#include "qbsplash.h"  // QuietByte Office (2026-12-23): startup splash
+ #include "cascapplicationmanagerwrapper.h"
+ #include "defines.h"
+ #include "clangater.h"
+@@ -123,7 +124,9 @@
+         if (_args.size() > 0) {
+             foreach (auto w_arg, _args) {
+                 const QString arg = QString::fromStdWString(w_arg);
+-                if ( arg.startsWith("--new:") )
++                if ( arg.startsWith("--new:") ||
++                        // QuietByte Office (2026-12-23): pass the launcher options on to the running app too
++                        arg.startsWith("--open-mail") || arg == "--force-use-window" )
+                     _out_args.append(arg).append("\x01");
+                 else
+                 if ( arg.mid(0,2) != "--" )
+@@ -137,6 +140,7 @@
+ 
+     app.setAttribute(Qt::AA_UseHighDpiPixmaps);
+     app.setStyle(QStyleFactory::create("Fusion"));
++    QbSplash::start();  // QuietByte Office (2026-12-23)
+ 
+     /* the order is important */
+ #ifdef __linux
+--- a/common/loginpage/src/routes/about/index.jsx
++++ b/common/loginpage/src/routes/about/index.jsx
+@@ -72,6 +72,28 @@
+                 </div>
+               </section>
+ 
++              {/* QuietByte Office (2026-12-23): notice for the modified version (AGPL section 5, ONLYOFFICE additional terms 2-3) */}
++              <div class="about-separator" />
++              <section class="about-approw qb-about">
++                <div class="about-appinfo">
++                  <p class="about-appname">QuietByte Office</p>
++                  <p class="about-field">
++                    A modified version of ONLYOFFICE Desktop Editors, developed by Ascensio System SIA.
++                    Modified by QuietByte since December 2026; the changes are listed in MODIFICATIONS.md.
++                  </p>
++                  <p class="about-field about-license">
++                    Licensed under the{" "}
++                    <a class="about-link" href="#"
++                       onClick={(e) => { e.preventDefault(); command("open:license", "https://www.gnu.org/licenses/agpl-3.0.html"); }}>
++                      GNU AGPL v3</a>{" "}
++                    with ONLYOFFICE's additional terms.{" "}
++                    <a class="about-link" href="#"
++                       onClick={(e) => { e.preventDefault(); command("open:license", "https://github.com/quietbytehq/quietbyte-office"); }}>
++                      Source code</a>
++                  </p>
++                </div>
++              </section>
++
+               <Show when={addonInfo()?.installed || addonInfo()?.integrated}>
+                 <div class="about-separator" />
+                 <section class="about-approw">
+--- /dev/null
++++ b/win-linux/src/qbsplash.h
+@@ -0,0 +1,99 @@
++/*
++ * QuietByte Office (2026-12-23): startup splash with a moving five-colour stripe.
++ * Modified version of ONLYOFFICE Desktop Editors by Ascensio System SIA; see MODIFICATIONS.md.
++ * AGPL-3.0-only, like the rest of desktop-apps.
++ *
++ * Shows <app dir>/quietbyte/splash.png (or splash@2x.png on HiDPI) if it exists; the stripe and the
++ * version (<app dir>/quietbyte/version) are drawn live. Closes once a real window is shown
++ * (after at least 1.2 s), and after 8 s at the latest. Header-only and without Q_OBJECT, so no
++ * project-file change is needed.
++ */
++#ifndef QBSPLASH_H
++#define QBSPLASH_H
++
++#include <QSplashScreen>
++#include <QPainter>
++#include <QPainterPath>
++#include <QTimer>
++#include <QElapsedTimer>
++#include <QApplication>
++#include <QGuiApplication>
++#include <QScreen>
++#include <QFile>
++#include <cmath>
++
++class QbSplash : public QSplashScreen
++{
++public:
++    static void start()
++    {
++        const QString dir = QCoreApplication::applicationDirPath() + "/quietbyte";
++        QScreen * scr = QGuiApplication::primaryScreen();
++        const qreal dpr = scr ? scr->devicePixelRatio() : 1.0;
++        QPixmap pm(dir + (dpr > 1.0 ? "/splash@2x.png" : "/splash.png"));
++        if ( pm.isNull() ) pm.load(dir + "/splash.png");
++        if ( pm.isNull() ) return;                       // no splash files: start without one
++        if ( pm.width() > 600 ) pm.setDevicePixelRatio(pm.width() / 600.0);
++
++        QString ver;
++        QFile vf(dir + "/version");
++        if ( vf.open(QIODevice::ReadOnly) ) ver = QString::fromUtf8(vf.readAll()).trimmed();
++
++        QbSplash * s = new QbSplash(pm, ver);
++        s->show();
++        qApp->processEvents();
++    }
++
++protected:
++    void drawContents(QPainter * p) override
++    {
++        static const QColor cols[5] = {QColor("#2A7FD4"), QColor("#129A50"), QColor("#FA9535"),
++                                       QColor("#E5403A"), QColor("#FAC52E")};
++        const qreal W = 600, SEG = 120;
++        p->save();
++        p->setRenderHint(QPainter::Antialiasing);
++        QPainterPath clip; clip.addRoundedRect(QRectF(0, 0, 600, 360), 18, 18);
++        p->setClipPath(clip);
++        // The pattern of five colours repeats every 600 px, so the strip is always full while it moves right.
++        const qreal off = std::fmod(m_clock.elapsed() / 3600.0 * W, W);
++        int k = 0;
++        for ( qreal x = off - W; x < W; x += SEG, ++k )
++            p->fillRect(QRectF(x, 352, SEG + 0.5, 8), cols[k % 5]);
++        if ( !m_ver.isEmpty() ) {
++            QFont f = p->font(); f.setPixelSize(12); p->setFont(f);
++            p->setPen(QColor("#8D97AB"));
++            p->drawText(QRectF(300, 28, 256, 20), Qt::AlignRight | Qt::AlignVCenter, "Version " + m_ver);
++        }
++        p->restore();
++    }
++
++private:
++    QbSplash(const QPixmap & pm, const QString & ver)
++        : QSplashScreen(pm, Qt::WindowStaysOnTopHint | Qt::FramelessWindowHint), m_ver(ver)
++    {
++        setAttribute(Qt::WA_TranslucentBackground);
++        setAttribute(Qt::WA_DeleteOnClose);
++        m_clock.start();
++        QTimer * t = new QTimer(this);
++        connect(t, &QTimer::timeout, this, [this]{ tick(); });
++        t->start(40);
++    }
++
++    void tick()
++    {
++        repaint();
++        bool shown = false;
++        for ( QWidget * w : QApplication::topLevelWidgets() ) {
++            if ( w != this && w->isVisible() && (w->windowFlags() & Qt::WindowType_Mask) == Qt::Window ) {
++                shown = true; break;
++            }
++        }
++        const qint64 ms = m_clock.elapsed();
++        if ( (shown && ms > 1200) || ms > 8000 ) close();
++    }
++
++    QElapsedTimer m_clock;
++    QString m_ver;
++};
++
++#endif // QBSPLASH_H

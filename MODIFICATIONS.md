@@ -23,3 +23,14 @@ A `mailto:` command-line argument (as passed by the QuietByte Post launcher, `%U
 tab at `/?mailto=<encoded mailto URL>`; the Mail page checks the address and starts a new message. If a Mail
 tab is already open it is reused (switched to and pointed at the new address) instead of opening a second tab.
 Patch: patches/desktop-apps/0005-mailto-opens-post.patch. Based on ONLYOFFICE by Ascensio System SIA.
+
+## 0006 - 2026-12-23 - desktop-apps: splash, About notice, launcher options for a running app
+Files: win-linux/src/main.cpp, win-linux/src/qbsplash.h (new), common/loginpage/src/routes/about/index.jsx
+- Startup splash (QuietByte design B): shows <app>/quietbyte/splash.png if present; the five-colour stripe moves
+  continuously and the version is drawn live. Closes once a window is shown.
+- About screen: adds a "QuietByte Office" notice below the unchanged ONLYOFFICE information: a modified version of
+  ONLYOFFICE Desktop Editors developed by Ascensio System SIA, modified since December 2026, with links to the
+  AGPL v3 and to the source code (ONLYOFFICE additional terms 2 and 3, AGPL section 5).
+- A second launch (app already running) now passes --open-mail and --force-use-window on to the running app,
+  so Post and the separate-window launchers also work while QuietByte Office is open.
+Patch: patches/desktop-apps/0006-splash-about-notice-forward-args.patch. Based on ONLYOFFICE by Ascensio System SIA.
