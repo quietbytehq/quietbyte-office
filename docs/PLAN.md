@@ -71,3 +71,9 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 ### 2026-12-23 09:55 PKT: Post launcher works
 - `DesktopEditors --open-mail` (patch 0004) opens OnlyOffice straight into a Mail tab (Graphite Mail via graphite-core), tested by Faisal on his laptop. No "connect to cloud" clicks.
 - Follow-ups: hide the Graphite Mail window buttons (min/max/close circles) when it runs inside the editors; first .deb test package.
+
+### 2026-12-23 10:05 PKT: first test .deb
+- `scripts/package-deb.sh` (dpkg-deb, no sudo) built `quietbyte-office_0.1.0~test1_amd64.deb`, 719 MB, sha256 16ded115...501a.
+- Contents: editors in /opt/quietbyte-office, launcher wrapper (QT_QPA_PLATFORM=xcb), graphite-core + Graphite Mail UI, QuietByte Post provider, five launchers + icons, graphite-core systemd user service (config in ~/.config/quietbyte-office).
+- Graphite Mail PR branch `hide-window-controls-in-core` (cdaab31): hides the window buttons in Graphite Core mode; 147 tests pass. Waiting for Faisal to open/merge the PR.
+- Known gaps: mailto: links not yet passed to Mail; Depends list minimal; Windows installer not started.
