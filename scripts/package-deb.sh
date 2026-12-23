@@ -39,6 +39,10 @@ cp -a "$ED/." "$P/"                                           # ONLYOFFICE edito
 cp -a "$REPO/packaging/onlyoffice/providers/graphite" "$P/providers/"
 install -m 755 "$GM/src-tauri/target/release/graphite-core" "$P/graphite-core"
 mkdir -p "$P/graphite-mail" && cp -a "$GM/dist" "$P/graphite-mail/"
+# QuietByte splash (drawn by qbsplash.h, patch 0006): base image + version shown on it
+mkdir -p "$P/quietbyte"
+install -m 644 "$REPO/packaging/splash/splash.png" "$REPO/packaging/splash/splash@2x.png" "$P/quietbyte/"
+echo "${VER//\~/ }" > "$P/quietbyte/version"
 
 cat > "$P/quietbyte-office" <<'WRAP'
 #!/bin/sh
