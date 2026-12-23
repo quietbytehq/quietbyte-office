@@ -16,3 +16,10 @@ File: desktop-apps/win-linux/src/cascapplicationmanagerwrapper.cpp
 Adds a --open-mail[=URL] command-line option that opens the Graphite Mail provider
 (default http://127.0.0.1:47610) as a tab in the main window. Used by the QuietByte Post launcher.
 Patch: patches/desktop-apps/0004-open-mail-start-option.patch. Based on ONLYOFFICE by Ascensio System SIA.
+
+## 0005 - 2026-12-23 - desktop-apps: mailto: links open Post
+File: desktop-apps/win-linux/src/cascapplicationmanagerwrapper.cpp (applies after 0004)
+A `mailto:` command-line argument (as passed by the QuietByte Post launcher, `%U`) opens the Graphite Mail
+tab at `/?mailto=<encoded mailto URL>`; the Mail page checks the address and starts a new message. If a Mail
+tab is already open it is reused (switched to and pointed at the new address) instead of opening a second tab.
+Patch: patches/desktop-apps/0005-mailto-opens-post.patch. Based on ONLYOFFICE by Ascensio System SIA.

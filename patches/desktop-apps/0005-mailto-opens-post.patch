@@ -1,0 +1,72 @@
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -47,6 +47,7 @@
+ #include <QJsonArray>
+ #include <QProcess>
+ #include <QScreen>
++#include <QUrl>
+ #include <algorithm>
+ #include <functional>
+ 
+@@ -1139,12 +1140,18 @@
+     // QuietByte Office (2026-12-21): --open-mail[=URL] opens the Graphite Mail
+     // provider as a tab in the main window (default http://127.0.0.1:47610).
+     std::wstring qb_open_mail;
++    // QuietByte Office (2026-12-23): a mailto: argument opens the Mail tab with a new message to that address.
++    std::wstring qb_mailto;
+ 
+     for (const auto& arg: vargs) {
+         if ( arg == L"--open-mail" || arg.rfind(L"--open-mail=", 0) == 0 ) {
+             qb_open_mail = arg.size() > 12 ? arg.substr(12) : L"http://127.0.0.1:47610";
+             continue;
+         }
++        if ( arg.rfind(L"mailto:", 0) == 0 ) {
++            qb_mailto = arg;
++            continue;
++        }
+ 
+         COpenOptions open_opts;
+         open_opts.name = QCoreApplication::translate("CAscTabWidget", "Document");
+@@ -1308,16 +1315,35 @@
+         }
+     }
+ 
++    if ( !qb_mailto.empty() && qb_open_mail.empty() )
++        qb_open_mail = L"http://127.0.0.1:47610";
++
+     if ( !qb_open_mail.empty() ) {
+-        QString qb_json = Utils::stringifyJson(QJsonObject{
+-            {"portal", QString::fromStdWString(qb_open_mail)},
+-            {"provider", "graphite"},
+-            {"entrypage", "/"},
+-            {"title", "Mail"}});
+-        QTimer::singleShot(0, &_app, [qb_json]{
++        const QString qb_base = QString::fromStdWString(qb_open_mail);
++        // The Mail page reads ?mailto= and starts a new message; the address itself is checked there.
++        const QString qb_query = qb_mailto.empty() ? QString() :
++                QStringLiteral("?mailto=") + QString::fromLatin1(QUrl::toPercentEncoding(QString::fromStdWString(qb_mailto)));
++        QTimer::singleShot(0, &_app, [qb_base, qb_query]{
+             CAscApplicationManagerWrapper& app = CAscApplicationManagerWrapper::getInstance();
+             app.gotoMainWindow();
+-            app.mainWindow()->onPortalOpen(qb_json);
++            CMainWindow * mw = app.mainWindow();
++            CAscTabWidget * tabs = mw ? mw->tabWidget() : nullptr;
++            int qb_index = tabs ? tabs->tabIndexByUrl(qb_base) : -1;
++            if ( qb_index < 0 ) {
++                if ( mw ) {
++                    mw->onPortalOpen(Utils::stringifyJson(QJsonObject{
++                        {"portal", qb_base + qb_query},
++                        {"provider", "graphite"},
++                        {"entrypage", "/"},
++                        {"title", "Mail"}}));
++                }
++            } else {
++                // Mail is already open: reuse its tab instead of opening a second one.
++                if ( !qb_query.isEmpty() )
++                    tabs->panel(qb_index)->cef()->load((qb_base + "/" + qb_query).toStdWString());
++                mw->toggleButtonMain(false, true);
++                tabs->setCurrentIndex(qb_index);
++            }
+         });
+     }
+ 
