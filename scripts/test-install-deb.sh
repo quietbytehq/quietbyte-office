@@ -33,8 +33,9 @@ for IMG in "${IMAGES[@]}"; do
     test -L /etc/systemd/user/default.target.wants/graphite-core.service && echo "service enabled for all users"
     echo "== graphite-core /health"
     apt-get install -y -qq curl >/dev/null 2>&1
-    (cd /opt/quietbyte-office/graphite-mail && XDG_CONFIG_HOME=/tmp/cfg HOME=/tmp /opt/quietbyte-office/graphite-core >/tmp/core.log 2>&1 &)
-    ok=0; for i in $(seq 1 20); do curl -fsS http://127.0.0.1:47610/health && { ok=1; break; }; sleep 0.5; done; echo
+    mkdir -p -m 700 /tmp/xdg-run  # a desktop session (and systemd --user) always sets XDG_RUNTIME_DIR
+    (cd /opt/quietbyte-office/graphite-mail && XDG_RUNTIME_DIR=/tmp/xdg-run XDG_CONFIG_HOME=/tmp/cfg HOME=/tmp /opt/quietbyte-office/graphite-core >/tmp/core.log 2>&1 &)
+    ok=0; for i in $(seq 1 20); do curl -fsS http://127.0.0.1:47610/health 2>/dev/null && { ok=1; break; }; sleep 0.5; done; echo
     [ $ok -eq 1 ] || { echo "FAIL: graphite-core did not answer"; tail -20 /tmp/core.log; exit 1; }
     curl -fsS -o /dev/null -w "Mail page: HTTP %{http_code}\n" http://127.0.0.1:47610/
     echo "== editors start under a virtual display"

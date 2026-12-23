@@ -70,6 +70,11 @@ mapfile -t ELFS < <(find "$P" -type f \( -perm -u+x -o -name '*.so*' \) ! -name 
 SHLIBS=$(cd "$SHT" && dpkg-shlibdeps -O --ignore-missing-info -l"$P" -l"$P/converter" -l"$P/system" "${ELFS[@]}" \
          | sed 's/^shlibs:Depends=//')
 rm -rf "$SHT"
+# Version floors from the build host's shlibs files are too strict (the editors are built against an Ubuntu 16
+# sysroot): keep floors only for libc6/libgcc-s1/libstdc++6 (symbol-versioned, graphite-core needs glibc 2.39).
+SHLIBS=$(echo "$SHLIBS" | tr ',' '\n' | sed 's/^ *//' | awk '
+  /^(libc6|libgcc-s1|libstdc\+\+6) / { print; next }
+  { sub(/ *\(.*\)/, ""); print }' | paste -sd, - | sed 's/,/, /g')
 [ -n "$SHLIBS" ] || { echo "STOP: dpkg-shlibdeps found no dependencies"; exit 1; }
 echo "dependencies: $SHLIBS"
 cat > "$STAGE/DEBIAN/control" <<CTRL
