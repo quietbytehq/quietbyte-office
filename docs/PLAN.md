@@ -67,3 +67,7 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 - 2026-12-18: Milestone 0 done (build docs, licence, VM check). Decisions: build in Docker (ubuntu:24.04) on faisal-dev, pinned to ONLYOFFICE v10.0.0.176, 6 jobs, later builds with --update=0 --clean=0.
 - 2026-12-14: Graphite confirmed Tauri 2 + React (web UI), Apache 2.0, 75 backend commands, 4 events.
   ONLYOFFICE start page confirmed SolidJS with data-driven `providers/*.json`. Web route chosen.
+
+### 2026-12-23 09:55 PKT: Post launcher works
+- `DesktopEditors --open-mail` (patch 0004) opens OnlyOffice straight into a Mail tab (Graphite Mail via graphite-core), tested by Faisal on his laptop. No "connect to cloud" clicks.
+- Follow-ups: hide the Graphite Mail window buttons (min/max/close circles) when it runs inside the editors; first .deb test package.
