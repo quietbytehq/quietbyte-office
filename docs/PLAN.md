@@ -81,3 +81,19 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 ### 2026-12-23 10:17 PKT: test2 .deb works end to end
 - test1: launchers failed (system Qt 5.15 libQt5XcbQpa picked up by the bundled xcb plugin). Fixed in the wrapper with LD_LIBRARY_PATH (1f10887).
 - `quietbyte-office_0.1.0~test2_amd64.deb` installed on Faisal's laptop: all five launchers (Write, Ledger, Deck, Proof, Post) open correctly; Post opens the mailbox.
+
+### 2026-12-23 overnight job (19:00-20:30 PKT)
+- **Graphite Mail security** (branch `security-deps-2026-12`, a3aeda8): npm audit 8 -> 0 (DOMPurify 3.5.2 pinned,
+  vite, ws; vitest 5, jsdom 31 for tests); cargo audit 19 -> 0 (lettre 0.11.26 with 11 fixes, rusqlite 0.44,
+  cookie, serde_json, url, rustls-webpki, webpki-root-certs). 145 JS tests + 109 Rust tests pass.
+- **Email links** (patch 0005, b45f92b + Graphite Mail branch `core-mailto-from-url`, e202ff8): a `mailto:` argument
+  opens the Mail tab at `/?mailto=`; an open Mail tab is reused; the address is checked like links.rs. Unit tests pass;
+  end-to-end click test on a real desktop still to do.
+- **Installer test3** (`dist-pkg/quietbyte-office_0.1.0~test3_amd64.deb`, 719 MB, sha256 3a75d36e...f4b1):
+  Depends worked out by dpkg-shlibdeps (version floors only for libc6 >= 2.39, libgcc-s1, libstdc++6).
+  First try did not install on 24.04 (libsm6/libxcomposite1 floors from the 26.04 build host); fixed in the script and
+  repackaged. `scripts/test-install-deb.sh` passed on clean **ubuntu:24.04** and **ubuntu:26.04**: installs, 0 missing
+  libraries, launchers/icons/service present, graphite-core /health OK, editors run under Xvfb.
+  test3 contains graphite-core from the local merge of the three Graphite Mail branches (before the rusqlite update).
+- **Name check**: docs/NAME-CHECK.md. Ledger and Proof are the riskiest names.
+- Waiting for Faisal: merge the three Graphite Mail PRs; install test3 in the office; set Post as the mailto handler.
