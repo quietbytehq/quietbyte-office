@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# QuietByte Office: install a .deb in a clean Ubuntu container and check that it really runs.
+#   scripts/test-install-deb.sh dist-pkg/quietbyte-office_<ver>_amd64.deb [ubuntu:24.04 ...]
+# Checks: apt installs it with its dependencies, no missing libraries, launchers/icons/service present,
+# the editors start and stay up under a virtual display, graphite-core answers /health.
+# Log: ~/build-logs/quietbyte-office-installtest-<date>.log. Never retries.
+set -euo pipefail
+DEB=$(readlink -f "$1"); shift
+IMAGES=("${@:-ubuntu:24.04}")
+mkdir -p "$HOME/build-logs"
+LOG="$HOME/build-logs/quietbyte-office-installtest-$(date +%Y%m%d-%H%M).log"
+exec > >(tee "$LOG") 2>&1
+
+for IMG in "${IMAGES[@]}"; do
+  echo "=================== $IMG"
+  docker run --rm --cpus=4 --memory=6g -v "$DEB:/tmp/qb.deb:ro" "$IMG" bash -euo pipefail -c '
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    echo "== apt install"
+    apt-get install -y -qq /tmp/qb.deb >/tmp/apt.log 2>&1 || { tail -30 /tmp/apt.log; exit 1; }
+    dpkg -s quietbyte-office | grep -E "^(Status|Version)"
+    echo "== missing libraries"
+    miss=0
+    for f in /opt/quietbyte-office/DesktopEditors /opt/quietbyte-office/graphite-core /opt/quietbyte-office/editors_helper; do
+      [ -e "$f" ] || continue
+      n=$(LD_LIBRARY_PATH=/opt/quietbyte-office ldd "$f" | grep -c "not found" || true); echo "$f: $n missing"; miss=$((miss+n))
+    done
+    p=/opt/quietbyte-office/platforms/libqxcb.so
+    n=$(LD_LIBRARY_PATH=/opt/quietbyte-office ldd "$p" | grep -c "not found" || true); echo "$p: $n missing"; miss=$((miss+n))
+    [ "$miss" -eq 0 ] || { echo "FAIL: missing libraries"; exit 1; }
+    echo "== files"
+    ls /usr/share/applications/quietbyte-*.desktop /usr/share/icons/hicolor/scalable/apps/quietbyte-*.svg /usr/lib/systemd/user/graphite-core.service
+    test -L /etc/systemd/user/default.target.wants/graphite-core.service && echo "service enabled for all users"
+    echo "== graphite-core /health"
+    apt-get install -y -qq curl >/dev/null 2>&1
+    (cd /opt/quietbyte-office/graphite-mail && XDG_CONFIG_HOME=/tmp/cfg HOME=/tmp /opt/quietbyte-office/graphite-core >/tmp/core.log 2>&1 &)
+    ok=0; for i in $(seq 1 20); do curl -fsS http://127.0.0.1:47610/health && { ok=1; break; }; sleep 0.5; done; echo
+    [ $ok -eq 1 ] || { echo "FAIL: graphite-core did not answer"; tail -20 /tmp/core.log; exit 1; }
+    curl -fsS -o /dev/null -w "Mail page: HTTP %{http_code}\n" http://127.0.0.1:47610/
+    echo "== editors start under a virtual display"
+    apt-get install -y -qq xvfb xauth >/dev/null 2>&1
+    useradd -m tester
+    su tester -c "cd /tmp && xvfb-run -a -s \"-screen 0 1280x800x24\" timeout 25 /opt/quietbyte-office/quietbyte-office --force-use-window --new:word >/tmp/ed.log 2>&1; echo exit=\$? >> /tmp/ed.log" || true
+    tail -3 /tmp/ed.log
+    if grep -q "exit=124" /tmp/ed.log; then echo "PASS: editors still running after 25 s (stopped by timeout)";
+    else echo "FAIL: editors exited early"; grep -iE "error|cannot|could not" /tmp/ed.log | head -10; exit 1; fi
+  '
+  echo "=================== $IMG: ALL CHECKS PASSED"
+done

@@ -59,13 +59,27 @@ install -m 644 "$REPO/packaging/NOTICE" "$REPO/packaging/debian/copyright" "$REP
 install -m 755 "$REPO/packaging/debian/postinst" "$REPO/packaging/debian/prerm" "$STAGE/DEBIAN/"
 
 SIZE=$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)
+
+echo "== working out runtime dependencies (dpkg-shlibdeps)"
+# Qt plugins we never load (Wayland, EGLFS, virtual keyboard) need libraries that are not shipped: skip them here.
+SHT=$(mktemp -d)
+mkdir -p "$SHT/debian"
+printf 'Source: quietbyte-office\n\nPackage: quietbyte-office\nArchitecture: amd64\n' > "$SHT/debian/control"
+mapfile -t ELFS < <(find "$P" -type f \( -perm -u+x -o -name '*.so*' \) ! -name 'libqwayland*' ! -name 'libqeglfs*' \
+                    ! -name 'libqtvirtualkeyboard*' -exec sh -c 'file -b "$1" | grep -q ELF && echo "$1"' _ {} \;)
+SHLIBS=$(cd "$SHT" && dpkg-shlibdeps -O --ignore-missing-info -l"$P" -l"$P/converter" -l"$P/system" "${ELFS[@]}" \
+         | sed 's/^shlibs:Depends=//')
+rm -rf "$SHT"
+[ -n "$SHLIBS" ] || { echo "STOP: dpkg-shlibdeps found no dependencies"; exit 1; }
+echo "dependencies: $SHLIBS"
 cat > "$STAGE/DEBIAN/control" <<CTRL
 Package: quietbyte-office
 Version: $VER
 Architecture: amd64
 Maintainer: Quiet Byte <hello@quietbytehq.uk>
 Installed-Size: $SIZE
-Depends: systemd
+Depends: $SHLIBS, systemd
+Recommends: gnome-keyring, xdg-utils
 Section: editors
 Priority: optional
 Homepage: https://github.com/quietbytehq/quietbyte-office
