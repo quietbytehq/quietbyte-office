@@ -10,6 +10,10 @@ Wants=network-online.target
 # it always binds 127.0.0.1 only, and the port comes from the
 # GRAPHITE_CORE_PORT environment variable (default 47610).
 Environment=GRAPHITE_CORE_PORT=47610
+# Keep QuietByte Office mail data separate from a standalone Graphite Mail install.
+Environment=XDG_CONFIG_HOME=%h/.config/quietbyte-office
+# graphite-core serves the Graphite Mail web UI from ./dist.
+WorkingDirectory=/opt/quietbyte-office/graphite-mail
 ExecStart=/opt/quietbyte-office/graphite-core
 Restart=on-failure
 RestartSec=5

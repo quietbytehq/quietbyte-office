@@ -1,13 +1,9 @@
 [Desktop Entry]
-# TODO: replace TODO-FLAG with the real start-mode flag for Documents,
-# confirm the placeholder binary path, and set Icon to the shipped icon
-# name. Do not remove or replace ONLYOFFICE logos or legal notices,
-# and do not add any other logos.
 Type=Application
 Name=QuietByte Write
 GenericName=Word Processor
 Comment=Create and edit documents with QuietByte Office
-Exec=/opt/quietbyte-office/DesktopEditors --force-use-window --new:word %U
+Exec=/opt/quietbyte-office/quietbyte-office --force-use-window --new:word %U
 Icon=quietbyte-write
 Terminal=false
 Categories=Office;WordProcessor;
