@@ -77,3 +77,7 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 - Contents: editors in /opt/quietbyte-office, launcher wrapper (QT_QPA_PLATFORM=xcb), graphite-core + Graphite Mail UI, QuietByte Post provider, five launchers + icons, graphite-core systemd user service (config in ~/.config/quietbyte-office).
 - Graphite Mail PR branch `hide-window-controls-in-core` (cdaab31): hides the window buttons in Graphite Core mode; 147 tests pass. Waiting for Faisal to open/merge the PR.
 - Known gaps: mailto: links not yet passed to Mail; Depends list minimal; Windows installer not started.
+
+### 2026-12-23 10:17 PKT: test2 .deb works end to end
+- test1: launchers failed (system Qt 5.15 libQt5XcbQpa picked up by the bundled xcb plugin). Fixed in the wrapper with LD_LIBRARY_PATH (1f10887).
+- `quietbyte-office_0.1.0~test2_amd64.deb` installed on Faisal's laptop: all five launchers (Write, Ledger, Deck, Proof, Post) open correctly; Post opens the mailbox.
