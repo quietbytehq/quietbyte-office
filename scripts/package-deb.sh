@@ -44,6 +44,8 @@ cat > "$P/quietbyte-office" <<'WRAP'
 #!/bin/sh
 # QuietByte Office launcher. The editors' Qt needs X11 (XWayland) on Wayland desktops.
 export QT_QPA_PLATFORM=xcb
+# Load the bundled Qt 5.9 libraries first; the system Qt 5.15 xcb plugin is incompatible.
+export LD_LIBRARY_PATH="/opt/quietbyte-office${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec /opt/quietbyte-office/DesktopEditors "$@"
 WRAP
 chmod 755 "$P/quietbyte-office"
