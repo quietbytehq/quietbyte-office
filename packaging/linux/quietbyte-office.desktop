@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QuietByte Office
+GenericName=Office Suite
+Comment=Start screen for QuietByte Write, Ledger, Deck, Proof and Post
+Exec=/opt/quietbyte-office/quietbyte-office %U
+Icon=quietbyte-office
+Terminal=false
+Categories=Office;
+Keywords=office;documents;spreadsheets;presentations;pdf;mail;
+StartupNotify=true

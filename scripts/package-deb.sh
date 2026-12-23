@@ -53,6 +53,11 @@ ln -s /opt/quietbyte-office/quietbyte-office "$STAGE/usr/bin/quietbyte-office"
 
 install -m 644 "$REPO"/packaging/linux/quietbyte-*.desktop "$STAGE/usr/share/applications/"
 install -m 644 "$REPO"/packaging/icons/scalable/quietbyte-*.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/"
+install -m 644 "$REPO/packaging/icons/suite/quietbyte-office.svg" "$STAGE/usr/share/icons/hicolor/scalable/apps/"
+for d in "$REPO"/packaging/icons/suite/hicolor/*/apps; do                # small sizes use the plain fan
+  sz=$(basename "$(dirname "$d")"); mkdir -p "$STAGE/usr/share/icons/hicolor/$sz/apps"
+  install -m 644 "$d/quietbyte-office.png" "$STAGE/usr/share/icons/hicolor/$sz/apps/"
+done
 install -m 644 "$REPO/packaging/debian/graphite-core.service" "$STAGE/usr/lib/systemd/user/"
 install -m 644 "$REPO/packaging/NOTICE" "$REPO/packaging/debian/copyright" "$REPO/MODIFICATIONS.md" \
                "$STAGE/usr/share/doc/quietbyte-office/"

@@ -29,3 +29,9 @@ Chosen set: rounded-square tiles, white symbols. Source SVGs in packaging/icons/
 Write blue (page + pen nib), Ledger green (grid), Deck light orange (slide + bar chart),
 Proof red (page + tick), Post yellow (envelope). Installed to hicolor/scalable/apps.
 PNG sizes and Windows .ico are generated at packaging time (TODO).
+
+## Suite icon (added 2026-12-23)
+QuietByte Office: a fan of five cards in the app colours (blue, green, orange, red, yellow) on a light tile,
+with "QuietByte OFFICE" in Inter SemiBold converted to outlines (no font needed). At 64 px and below the plain
+fan without text is used (packaging/icons/suite/quietbyte-office-small.svg). Files in packaging/icons/suite/.
+Used by the QuietByte Office launcher (start screen). Inter is SIL Open Font License 1.1.
