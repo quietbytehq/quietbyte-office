@@ -39,6 +39,9 @@ cp -a "$ED/." "$P/"                                           # ONLYOFFICE edito
 cp -a "$REPO/packaging/onlyoffice/providers/graphite" "$P/providers/"
 install -m 755 "$GM/src-tauri/target/release/graphite-core" "$P/graphite-core"
 mkdir -p "$P/graphite-mail" && cp -a "$GM/dist" "$P/graphite-mail/"
+install -m 644 "$REPO/packaging/icons/scalable/quietbyte-post.svg" "$P/graphite-mail/dist/"
+grep -q "QuietByte Post" "$P"/graphite-mail/dist/assets/*.js \
+  || echo "NOTE: the Mail UI is not built as QuietByte Post (run scripts/build-mail-ui.sh first)"
 # QuietByte splash (drawn by qbsplash.h, patch 0006): base image + version shown on it
 mkdir -p "$P/quietbyte"
 install -m 644 "$REPO/packaging/splash/splash.png" "$REPO/packaging/splash/splash@2x.png" "$P/quietbyte/"
