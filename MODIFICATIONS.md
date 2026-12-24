@@ -68,3 +68,23 @@ Files: win-linux/src/windows/cwindowbase.h (BUTTON_MAIN_WIDTH 112 -> 140), win-l
 the Post launcher or an email link: "Mail" -> "QuietByte Post").
 The QuietByte Office wordmark from 0008 is wider than the ONLYOFFICE logo and was cut off by the fixed button width.
 Patch: patches/desktop-apps/0009-home-button-width-and-post-tab-title.patch (applies after 0004-0008).
+
+## 0010 - 2026-12-24 - desktop-apps: the splash waits until the start page has been drawn
+Files: win-linux/src/qbsplash.h, win-linux/src/cascapplicationmanagerwrapper.cpp, common/loginpage/src/main.jsx
+The start page tells the app ("qb:startpage-drawn") two frames after it has hidden its loading layer, and the splash
+closes 150 ms later. Editors still close it 1 s after they have loaded; the start page's "ready" now only starts a
+2.5 s fallback. Limits unchanged: at least 1.2 s, at most 4 s after the window appeared or 10 s in total.
+Patch: patches/desktop-apps/0010-splash-waits-until-start-page-drawn.patch (after 0007).
+
+## 0011 - 2026-12-24 - desktop-apps: QuietByte Post icon on the mail tab
+Files: win-linux/res/icons/tabbar/qb-post.svg (new), win-linux/resources.qrc, win-linux/src/components/asctabwidget.cpp
+The tab of the Graphite Mail provider shows the QuietByte Post icon instead of the generic globe used for cloud
+connections. Other connections are unchanged.
+Patch: patches/desktop-apps/0011-post-icon-on-mail-tab.patch.
+
+## 0012 - 2026-12-24 - desktop-apps: QuietByte Office as display name and window title
+Files: win-linux/src/defines.h (APP_TITLE), win-linux/src/main.cpp (application display name)
+Window titles, the task bar and dialogs say QuietByte Office instead of ONLYOFFICE. The internal application name
+(WINDOW_NAME) and all data and settings paths stay as they are, so existing settings carry over. The About screen and
+the splash keep the notice that this is a modified version based on ONLYOFFICE by Ascensio System SIA.
+Patch: patches/desktop-apps/0012-quietbyte-office-display-name.patch.

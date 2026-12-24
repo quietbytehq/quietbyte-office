@@ -1,0 +1,24 @@
+--- a/win-linux/src/defines.h
++++ b/win-linux/src/defines.h
+@@ -42,7 +42,7 @@
+ #define reCmdLang           "--(keep)?lang[:|=](\\w{2,5})"
+ 
+ #define APP_NAME "DesktopEditors"
+-#define APP_TITLE "ONLYOFFICE"
++#define APP_TITLE "QuietByte Office"   // QuietByte Office (2026-12-24): shown in window title bars
+ #ifdef __linux
+ # define APP_DATA_PATH "/onlyoffice/desktopeditors"
+ # define REG_GROUP_KEY "onlyoffice"
+--- a/win-linux/src/main.cpp
++++ b/win-linux/src/main.cpp
+@@ -85,7 +85,9 @@
+ #endif
+     QCoreApplication::setAttribute(Qt::AA_Use96Dpi);
+     QCoreApplication::setApplicationName(QString::fromUtf8(WINDOW_NAME));
+-    QApplication::setApplicationDisplayName(QString::fromUtf8(WINDOW_NAME));
++    // QuietByte Office (2026-12-24): the name in window titles, the task bar and dialogs. The internal
++    // application name (WINDOW_NAME) stays, so settings and data folders are unchanged.
++    QApplication::setApplicationDisplayName(QStringLiteral("QuietByte Office"));
+ 
+     if ( InputArgs::contains(L"--version") ) {
+         qWarning() << VER_PRODUCTNAME_STR << "ver." << VER_FILEVERSION_STR;

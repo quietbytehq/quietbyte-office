@@ -1,0 +1,27 @@
+--- /dev/null
++++ b/win-linux/res/icons/tabbar/qb-post.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFDB5C"/><stop offset="1" stop-color="#F5A900"/></linearGradient><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EEF5"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#bg)"/><rect x="104" y="160" width="304" height="196" rx="22" fill="url(#paper)"/><path d="M114,170 L240,272 Q256,284 272,272 L398,170" fill="none" stroke="#F2B10C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M116,346 L214,252 M396,346 L298,252" stroke="#F2B10C" stroke-width="8" stroke-linecap="round"/></svg>
+--- a/win-linux/resources.qrc
++++ b/win-linux/resources.qrc
+@@ -106,6 +106,7 @@
+     </qresource>
+     <qresource prefix="/tabbar/icons">
+         <file alias="de.svg">res/icons/tabbar/tabicon_de_normal.svg</file>
++        <file alias="qb-post.svg">res/icons/tabbar/qb-post.svg</file>
+         <file alias="pdf-form.svg">res/icons/tabbar/tabicon_pdf_normal.svg</file>
+         <file alias="pe.svg">res/icons/tabbar/tabicon_pe_normal.svg</file>
+         <file alias="se.svg">res/icons/tabbar/tabicon_se_normal.svg</file>
+--- a/win-linux/src/components/asctabwidget.cpp
++++ b/win-linux/src/components/asctabwidget.cpp
+@@ -438,6 +438,10 @@
+     m_pBar->insertTab(tab_index, portal);
+     m_pBar->setTabToolTip(tab_index, _url);
+     m_pBar->setTabThemeType(tab_index, GetCurrentTheme().isDark() ? CTabBar::DarkTab : CTabBar::LightTab);
++    // QuietByte Office (2026-12-24): the mail tab (Graphite Mail served by graphite-core) shows the QuietByte Post icon
++    if ( provider == "graphite" )
++        m_pBar->setTabThemeIcons(tab_index, std::make_pair(":/tabbar/icons/qb-post.svg", ":/tabbar/icons/qb-post.svg"));
++    else
+     m_pBar->setTabThemeIcons(tab_index, std::make_pair(":/tabbar/icons/portal.svg", ":/tabbar/icons/portal_light.svg"));
+     m_pBar->setActiveTabColor(tab_index, QString::fromStdWString(GetColorValueByRole(ecrTabSimpleActiveBackground)));
+     m_pBar->setTabLoading(tab_index);

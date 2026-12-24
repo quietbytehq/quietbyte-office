@@ -1,0 +1,110 @@
+--- a/win-linux/src/qbsplash.h
++++ b/win-linux/src/qbsplash.h
+@@ -4,10 +4,10 @@
+  * AGPL-3.0-only, like the rest of desktop-apps.
+  *
+  * Shows <app dir>/quietbyte/splash.png (or splash@2x.png on HiDPI) if it exists; the stripe and the
+- * version (<app dir>/quietbyte/version) are drawn live. Closes once a window is shown and its first page
+- * (start page or editor) has loaded, plus 1 s for the page to be drawn (2026-12-24, patch 0007), at the latest
+- * 4 s after the window appeared or 10 s after start. Header-only and without Q_OBJECT, so no project-file
+- * change is needed.
++ * version (<app dir>/quietbyte/version) are drawn live. Closes once a window is shown and its first page is on
++ * screen: the start page reports when it has been drawn (patch 0010, closes 150 ms later), an editor when it has
++ * loaded (1 s later); at the latest 4 s after the window appeared or 10 s after start. Header-only and without
++ * Q_OBJECT, so no project-file change is needed.
+  */
+ #ifndef QBSPLASH_H
+ #define QBSPLASH_H
+@@ -26,11 +26,18 @@
+ class QbSplash : public QSplashScreen
+ {
+ public:
+-    // Called by the app when a page (the start page or an editor) has finished loading.
+-    static void pageReady() { readyFlag() = true; }
++    // Called by the app when a page is ready: the splash closes extraMs later (the earliest target wins).
++    // The start page reports when it has been drawn (150 ms); editors report when they have loaded (1 s).
++    static void pageReady(int extraMs = 1000)
++    {
++        const qint64 t = clock().elapsed() + extraMs;
++        qint64 & c = closeAt();
++        if ( c < 0 || t < c ) c = t;
++    }
+ 
+     static void start()
+     {
++        clock();                                         // start the shared clock
+         const QString dir = QCoreApplication::applicationDirPath() + "/quietbyte";
+         QScreen * scr = QGuiApplication::primaryScreen();
+         const qreal dpr = scr ? scr->devicePixelRatio() : 1.0;
+@@ -92,20 +99,18 @@
+                 shown = true; break;
+             }
+         }
+-        const qint64 ms = m_clock.elapsed();
++        const qint64 ms = clock().elapsed();
+         if ( shown && m_shownAt < 0 ) m_shownAt = ms;
+-        if ( readyFlag() && m_readyAt < 0 ) m_readyAt = ms;
+-        // "ready" arrives before the page is drawn (it still hides its loading layer): give it 1 s more
+-        const bool page_drawn = m_readyAt >= 0 && ms - m_readyAt >= 1000;
++        const bool page_on_screen = closeAt() >= 0 && ms >= closeAt();
+         const bool waited_for_window = m_shownAt >= 0 && ms - m_shownAt > 4000;
+-        if ( (shown && page_drawn && ms > 1200) || waited_for_window || ms > 10000 ) close();
++        if ( (shown && page_on_screen && ms > 1200) || waited_for_window || ms > 10000 ) close();
+     }
+ 
+-    static bool & readyFlag() { static bool ready = false; return ready; }
++    static QElapsedTimer & clock() { static QElapsedTimer c; if ( !c.isValid() ) c.start(); return c; }
++    static qint64 & closeAt() { static qint64 v = -1; return v; }
+ 
+     QElapsedTimer m_clock;
+     qint64 m_shownAt = -1;
+-    qint64 m_readyAt = -1;
+     QString m_ver;
+ };
+ 
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -384,6 +384,10 @@
+ //            RELEASEINTERFACE(event);
+             return true;
+         } else
++        if ( cmd.find(L"qb:startpage-drawn") != std::wstring::npos ) {
++            QbSplash::pageReady(150);   // QuietByte Office (2026-12-24): the start page is on screen
++            return true;
++        } else
+         if ( cmd.find(L"app:onready") != std::wstring::npos ) {
+             GET_REGISTRY_SYSTEM(reg_system)
+             GET_REGISTRY_USER(reg_user)
+@@ -1380,7 +1384,9 @@
+ 
+ void CAscApplicationManagerWrapper::onDocumentReady(int uid)
+ {
+-    QbSplash::pageReady();   // QuietByte Office (2026-12-24): start page or editor has loaded, the splash may close
++    // QuietByte Office (2026-12-24): an editor has loaded (the splash closes 1 s later); the start page reports
++    // separately when it has been drawn (qb:startpage-drawn), this is only its fallback.
++    QbSplash::pageReady(uid < 0 ? 2500 : 1000);
+ 
+ #ifndef __OS_WIN_XP
+     static bool runOnce = false;
+--- a/common/loginpage/src/main.jsx
++++ b/common/loginpage/src/main.jsx
+@@ -5,6 +5,7 @@
+ import { initLocale } from "./services/l10n";
+ import { initDisplay } from "./services/display";
+ import { onNativeMessage, dropOfficeFiles, openLocal } from "./sdk";
++import { command } from "./sdk/bridge.js";
+ import "./styles/sprites/toolicons@1.25x.css";
+ import "./styles/sprites/toolicons@1.5x.css";
+ import "./styles/sprites/toolicons@1.75x.css";
+@@ -36,6 +37,11 @@
+   if (cmd === "app:ready") {
+     const mask = document.getElementById("loading-mask");
+     if (mask) mask.style.display = "none";
++    // QuietByte Office (2026-12-24): tell the app once the start page is really on screen (two frames after the
++    // loading layer is gone), so the startup splash can close at that moment.
++    requestAnimationFrame(() => requestAnimationFrame(() => {
++      try { command("qb:startpage-drawn", ""); } catch (e) { /* older app: the splash uses its fallback */ }
++    }));
+   }
+ });
+ 
