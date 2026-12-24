@@ -1,0 +1,65 @@
+diff --git a/win-linux/src/cascapplicationmanagerwrapper.cpp b/win-linux/src/cascapplicationmanagerwrapper.cpp
+index 2723279..d307354 100644
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -64,6 +64,7 @@
+ #include "cfilechecker.h"
+ #include "OfficeFileFormats.h"
+ #include "cproviders.h"
++#include "qbsplash.h"  // QuietByte Office (2026-12-24): the splash waits for the first page
+ #ifndef __OS_WIN_XP
+ # include "components/cnotification.h"
+ #endif
+@@ -1379,6 +1380,8 @@ void CAscApplicationManagerWrapper::handleDeeplinkActions(const std::vector<std:
+ 
+ void CAscApplicationManagerWrapper::onDocumentReady(int uid)
+ {
++    QbSplash::pageReady();   // QuietByte Office (2026-12-24): start page or editor has loaded, the splash may close
++
+ #ifndef __OS_WIN_XP
+     static bool runOnce = false;
+     if (!runOnce) {
+diff --git a/win-linux/src/qbsplash.h b/win-linux/src/qbsplash.h
+index 6007d36..f0a13b2 100644
+--- a/win-linux/src/qbsplash.h
++++ b/win-linux/src/qbsplash.h
+@@ -4,9 +4,9 @@
+  * AGPL-3.0-only, like the rest of desktop-apps.
+  *
+  * Shows <app dir>/quietbyte/splash.png (or splash@2x.png on HiDPI) if it exists; the stripe and the
+- * version (<app dir>/quietbyte/version) are drawn live. Closes once a real window is shown
+- * (after at least 1.2 s), and after 8 s at the latest. Header-only and without Q_OBJECT, so no
+- * project-file change is needed.
++ * version (<app dir>/quietbyte/version) are drawn live. Closes once a window is shown and its first page
++ * (start page or editor) has loaded (2026-12-24, patch 0007), at the latest 4 s after the window appeared or
++ * 10 s after start. Header-only and without Q_OBJECT, so no project-file change is needed.
+  */
+ #ifndef QBSPLASH_H
+ #define QBSPLASH_H
+@@ -25,6 +25,9 @@
+ class QbSplash : public QSplashScreen
+ {
+ public:
++    // Called by the app when a page (the start page or an editor) has finished loading.
++    static void pageReady() { readyFlag() = true; }
++
+     static void start()
+     {
+         const QString dir = QCoreApplication::applicationDirPath() + "/quietbyte";
+@@ -89,10 +92,15 @@ private:
+             }
+         }
+         const qint64 ms = m_clock.elapsed();
+-        if ( (shown && ms > 1200) || ms > 8000 ) close();
++        if ( shown && m_shownAt < 0 ) m_shownAt = ms;
++        const bool waited_for_window = m_shownAt >= 0 && ms - m_shownAt > 4000;
++        if ( (shown && readyFlag() && ms > 1200) || waited_for_window || ms > 10000 ) close();
+     }
+ 
++    static bool & readyFlag() { static bool ready = false; return ready; }
++
+     QElapsedTimer m_clock;
++    qint64 m_shownAt = -1;
+     QString m_ver;
+ };
+ 

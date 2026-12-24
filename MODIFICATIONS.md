@@ -34,3 +34,13 @@ Files: win-linux/src/main.cpp, win-linux/src/qbsplash.h (new), common/loginpage/
 - A second launch (app already running) now passes --open-mail and --force-use-window on to the running app,
   so Post and the separate-window launchers also work while QuietByte Office is open.
 Patch: patches/desktop-apps/0006-splash-about-notice-forward-args.patch. Based on ONLYOFFICE by Ascensio System SIA.
+
+## 0007 - 2026-12-24 - desktop-apps: the splash waits for the first page
+Files: win-linux/src/qbsplash.h, win-linux/src/cascapplicationmanagerwrapper.cpp (applies after 0006)
+The splash now stays until the first page (start page or an editor) has loaded instead of closing as soon as a
+window appears, so there is no blank white window in between. It still closes 4 s after a window appeared or 10 s
+after start at the latest, and shows for at least 1.2 s. `CAscApplicationManagerWrapper::onDocumentReady` (called
+for the start page and for editor windows) tells the splash the page is ready.
+Checked: compiles and links against Qt 5 with -Wall -Wextra; timing tested on a virtual screen (page ready at
+2.5 s -> closes at 2.7 s; early -> 1.26 s; never -> 4.6 s). Patch:
+patches/desktop-apps/0007-splash-waits-for-first-page.patch. Based on ONLYOFFICE by Ascensio System SIA.
