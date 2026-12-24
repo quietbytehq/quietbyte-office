@@ -122,3 +122,14 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 - **Docs**: new README, docs/USER-GUIDE.md, docs/BUILD-LINUX.md, docs/RELEASE-NOTES-1.0.md (draft).
 - Graphite Mail PRs opened: #28 security, #29 hide window buttons, #30 mailto, #31 app name, #32 CI builds.
 - Next: merge the PRs; build test5 on the VM (patch 0007 + QuietByte Post UI); Windows build on a Windows VM.
+
+### 2026-12-24 07:00-08:00 PKT: test5 built on the dev VM
+- Today's commits pushed to GitHub through the VM. Graphite Mail `app-name-build-option` merged into the VM's
+  qbo-integration (one import-line conflict in Mailbox.tsx, both kept; tsc clean, 156 tests pass); Mail UI built
+  as QuietByte Post.
+- Incremental build (exit 0, ~12-14 min each), then `quietbyte-office_0.1.0~test5_amd64.deb` (719 MB,
+  sha256 30f335ad...6ed8), on the VM in dist-pkg/. Install test passed on clean ubuntu:24.04 and ubuntu:26.04.
+- Splash timing, measured with a screenshot every ~0.3 s on a virtual screen: ONLYOFFICE reports "ready" at about
+  0.5 s but the start page is drawn only at ~2.1-2.4 s. First 0007 closed the splash at ~1.3 s; with +1 s after
+  ready it closes at ~1.6 s, so a short half-drawn window remains on the (slow, software-rendered) test screen.
+  Next: look at test5 on a real laptop before tuning further (e.g. longer wait after ready, or a real "page drawn" signal).
