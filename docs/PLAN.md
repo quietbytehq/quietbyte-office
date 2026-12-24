@@ -150,3 +150,22 @@ Target: v0.1 in about 4–6 weeks of part-time work.
   Editors never finish loading in the test container, so the editor-header wordmark is checked in the compiled CSS
   and needs a look on a real laptop.
 - Open: Mail tab still shows the generic globe tab icon (shared by all cloud portals).
+
+### 2026-12-24 night: Graphite Mail 1.13 in Post, test8
+- Graphite Mail 1.13.0 (PR #34, office workspace, Dark/Light, send later, attachments open in Write/Ledger/Deck/Proof)
+  checked: tsc clean, 160 web + 104 Rust tests pass. It did not have #28-#32, so `npm audit` showed 8 issues (3
+  critical, incl. DOMPurify) and the QuietByte pieces were missing.
+- Ported onto 1.13.0 and force-pushed: #28 security (npm audit 0, cargo audit 0 vulnerabilities / 14 allowed
+  warnings), #29 window buttons, #30 mailto (compose tab), #31 name/logo (now based on #30), #32 CI. #33 closed;
+  #35 new: light/dark follows the office suite. #36 new (on #32): graphite-core without a console on Windows,
+  attachments open in the suite on Windows; its CI built and start-checked it on Windows and Linux.
+- VM integration branch qbo-integration-113 (main + #28 #29 #30/#31 #35): 176 web tests, 104 Rust tests, graphite-core
+  release build OK.
+- Patches 0010 (splash waits for the start page's "drawn" signal), 0011 (Post icon on the mail tab), 0012 (QuietByte
+  Office as display name/title). Launcher sets RESOURCE_NAME=quietbyte-office and quietbyte-office.desktop has
+  StartupWMClass, so docks show QuietByte Office (checked with xprop: WM_CLASS "quietbyte-office").
+  AppStream metadata added (validated).
+- test8 (sha256 d5598fcc...): install tests pass on clean 24.04 and 26.04. Editors load in the test container only
+  with --shm-size=1g (Docker's 64 MB /dev/shm left them on the loading skeleton); the helper now uses it.
+- Splash on the virtual screen: the page's "drawn" signal arrives ~1 s before the software-rendered screen shows
+  it, so a short blank/spinner window remains there; to check on a real laptop.
