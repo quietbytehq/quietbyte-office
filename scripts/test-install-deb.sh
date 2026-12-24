@@ -2,7 +2,8 @@
 # QuietByte Office: install a .deb in a clean Ubuntu container and check that it really runs.
 #   scripts/test-install-deb.sh dist-pkg/quietbyte-office_<ver>_amd64.deb [ubuntu:24.04 ...]
 # Checks: apt installs it with its dependencies, no missing libraries, launchers/icons/service present,
-# the editors start and stay up under a virtual display, graphite-core answers /health.
+# the editors start and stay up under a virtual display, graphite-core answers /health. The container gets 1 GB of
+# shared memory: with Docker's default 64 MB the editors never get past their loading screen.
 # Log: ~/build-logs/quietbyte-office-installtest-<date>.log. Never retries.
 set -euo pipefail
 DEB=$(readlink -f "$1"); shift
@@ -15,7 +16,7 @@ SHOTS="$HOME/build-logs/installtest-shots-$(date +%Y%m%d-%H%M)"; mkdir -p "$SHOT
 for IMG in "${IMAGES[@]}"; do
   echo "=================== $IMG"
   TAG=${IMG//[:\/]/-}
-  docker run --rm --cpus=4 --memory=6g -e TAG="$TAG" -v "$SHOTS:/out" -v "$DEB:/tmp/qb.deb:ro" "$IMG" bash -euo pipefail -c '
+  docker run --rm --cpus=4 --memory=6g --shm-size=1g -e TAG="$TAG" -v "$SHOTS:/out" -v "$DEB:/tmp/qb.deb:ro" "$IMG" bash -euo pipefail -c '
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
     echo "== apt install"

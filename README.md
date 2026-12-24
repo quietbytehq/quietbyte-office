@@ -52,7 +52,7 @@ Mail is powered by [Graphite Mail](https://github.com/quietbytehq/graphite-mail)
 |---|---|
 | `patches/` | Our changes to the upstream repos, applied on top of the pinned tag **v10.0.0.176** |
 | `packaging/` | Debian packaging, launchers, icons, splash, Graphite Mail connection, Windows installer |
-| `scripts/` | `setup.sh`, `build.sh first\|incremental`, `build-mail-ui.sh`, `package-deb.sh`, `test-install-deb.sh`, `windows/build.ps1` |
+| `scripts/` | `setup.sh`, `build.sh first\|incremental`, `build-mail-ui.sh`, `package-deb.sh`, `test-install-deb.sh`, `screenshots.sh`, `splash-timing.sh`, `windows/build.ps1` |
 | `docker/` | Linux build environment (Ubuntu 24.04 container) |
 | `docs/` | [Linux build](docs/BUILD-LINUX.md), [Windows build](docs/BUILD-WINDOWS.md), [plan](docs/PLAN.md), [API contract](docs/CONTRACT.md), [branding](docs/BRANDING.md), [name check](docs/NAME-CHECK.md) |
 | `src/` | Upstream checkouts and build output (not tracked) |
