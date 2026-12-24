@@ -45,3 +45,19 @@ for the start page and for editor windows) tells the splash the page is ready.
 Checked: compiles and links against Qt 5 with -Wall -Wextra; timing tested on a virtual screen (page ready at
 2.5 s -> closes at 2.7 s; early -> 1.26 s; never -> 4.6 s). Patch:
 patches/desktop-apps/0007-splash-waits-for-first-page.patch. Based on ONLYOFFICE by Ascensio System SIA.
+
+## 0008 - 2026-12-24 - desktop-apps: QuietByte Office wordmark on the home button
+Files: win-linux/res/icons/logo.svg, logo_light.svg/.png (+@1.25x/@1.5x/@1.75x), logo_dark.svg/.png (+ sizes),
+win-linux/src/prop/cmainwindowimpl.h (MAIN_ICON_SIZE 85x20 -> 120x20).
+The home button at the top left of the main window shows the QuietByte Office fan and "QuietByte Office" instead of
+the ONLYOFFICE logo (dark text for light themes, white for dark themes). The ONLYOFFICE 10 licence gives no trademark
+licence and asks modified versions to use their own branding; the About screen and the splash keep the notice that
+this is a modified version based on ONLYOFFICE by Ascensio System SIA, with the licence.
+Patch: patches/desktop-apps/0008-quietbyte-wordmark-home-button.patch (binary images; apply with git apply).
+
+## web-apps 0001 - 2026-12-24 - web-apps: QuietByte app wordmark in the editor header
+Files: apps/{documenteditor,spreadsheeteditor,presentationeditor,pdfeditor,visioeditor}/main/resources/less/app.less
+Each editor's header shows its QuietByte app icon and name (QuietByte Write, Ledger, Deck, Proof; QuietByte Office
+for the diagram viewer) instead of the ONLYOFFICE logo, as an SVG embedded in the stylesheet (text as outlines).
+The wordmark is not a link (the ONLYOFFICE logo opened onlyoffice.com). Same reasons and notices as 0008.
+Patch: patches/web-apps/0001-quietbyte-wordmark-editor-header.patch.
