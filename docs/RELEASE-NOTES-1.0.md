@@ -1,0 +1,42 @@
+# QuietByte Office 1.0 (draft release notes)
+
+*Draft. Fill in the date and final version when the release is cut.*
+
+QuietByte Office is an office suite for Linux: documents, spreadsheets, presentations and PDF, plus email, in one
+app with six icons. It is a modified version of the ONLYOFFICE Desktop Editors 10.0 by Ascensio System SIA, with
+mail powered by Graphite Mail.
+
+## What's in 1.0
+
+- **Six apps, one program.** QuietByte Write, Ledger, Deck, Proof and Post each open straight into their job, in
+  their own window. The QuietByte Office icon opens the start screen with everything as tabs.
+- **Email next to your documents.** QuietByte Post is a Mail tab with Graphite Mail inside: Microsoft 365 and
+  Gmail, offline-first, with calendar and contacts. Sign-ins stay in your system keyring.
+- **Email links open Post.** Make QuietByte Post your email app and any email link starts a new message, in the
+  Mail tab that's already open if there is one.
+- **Works while open.** Clicking any icon while QuietByte Office is running uses the running app.
+- **QuietByte look.** Own icons for every app, and a splash screen with a moving five-colour stripe that waits
+  until your first page is ready.
+- **Clear credits.** The About screen says this is a modified version of ONLYOFFICE by Ascensio System SIA, with
+  links to the licence (GNU AGPL v3 with ONLYOFFICE's additional terms) and the source code.
+
+## Security
+
+Graphite Mail's libraries are up to date: `npm audit` and `cargo audit` report no known vulnerabilities
+(DOMPurify 3.5.2, lettre 0.11.26, rusqlite 0.44 and others).
+
+## Requirements
+
+Ubuntu 24.04 or newer (or another x86-64 distribution with glibc 2.39+). Tested on clean Ubuntu 24.04 and 26.04.
+
+## Known limitations
+
+- Linux only for now; Windows is in progress.
+- The Mail tab needs the local mail service (`graphite-core`), which starts at login. After the first install,
+  start it once with `systemctl --user start graphite-core` or log out and back in.
+- QuietByte Post keeps its mail separately from a standalone Graphite Mail install, so you sign in once more.
+
+## Based on
+
+- ONLYOFFICE Desktop Editors 10.0 (tag v10.0.0.176), modified as listed in MODIFICATIONS.md.
+- Graphite Mail (Apache 2.0).

@@ -107,3 +107,18 @@ Target: v0.1 in about 4–6 weeks of part-time work.
   ("Version 0.1.0 test4", stripe moving), then the start page.
 - Small polish idea: the splash closes as soon as the main window appears, while the start page is still white
   for about a second; could stay until the start page has loaded.
+
+### 2026-12-24 daytime job (laptop offline; done in the cloud workspace)
+- **Mail tab named QuietByte Post** (Faisal's choice). Graphite Mail PR #31 (`app-name-build-option`) lets a build set
+  the app name and logo (`VITE_APP_NAME`, `VITE_APP_LOGO`); the default stays "Graphite Mail". Here:
+  `scripts/build-mail-ui.sh` builds the Mail UI as QuietByte Post, and `package-deb.sh` ships the Post icon and warns
+  if the UI wasn't built that way.
+- **Splash waits for the start page** (patch 0007): stays until the first page has loaded (at least 1.2 s; at most 4 s
+  after the window appears or 10 s in total). Compiles cleanly; timing checked on a virtual screen. Not yet in a .deb.
+- **Windows groundwork**: .ico icons for all six launchers, finished Inno Setup script, docs/BUILD-WINDOWS.md and
+  scripts/windows/build.ps1 (same rules as Linux: memory/disk checks, 6 jobs, low priority, log, no retry). Patches
+  0004-0006 apply cleanly to a fresh v10.0.0.176 checkout, so they can be used for Windows as they are.
+  Graphite Mail PR #32 builds graphite-core for Windows and Linux on GitHub Actions.
+- **Docs**: new README, docs/USER-GUIDE.md, docs/BUILD-LINUX.md, docs/RELEASE-NOTES-1.0.md (draft).
+- Graphite Mail PRs opened: #28 security, #29 hide window buttons, #30 mailto, #31 app name, #32 CI builds.
+- Next: merge the PRs; build test5 on the VM (patch 0007 + QuietByte Post UI); Windows build on a Windows VM.
