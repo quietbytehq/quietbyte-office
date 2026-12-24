@@ -61,3 +61,10 @@ Each editor's header shows its QuietByte app icon and name (QuietByte Write, Led
 for the diagram viewer) instead of the ONLYOFFICE logo, as an SVG embedded in the stylesheet (text as outlines).
 The wordmark is not a link (the ONLYOFFICE logo opened onlyoffice.com). Same reasons and notices as 0008.
 Patch: patches/web-apps/0001-quietbyte-wordmark-editor-header.patch.
+
+## 0009 - 2026-12-24 - desktop-apps: home button width, QuietByte Post tab title
+Files: win-linux/src/windows/cwindowbase.h (BUTTON_MAIN_WIDTH 112 -> 140), win-linux/src/prop/cmainpanelimpl.cpp
+(icon size 85x20 -> 120x20), win-linux/src/cascapplicationmanagerwrapper.cpp (tab title of the mail tab opened by
+the Post launcher or an email link: "Mail" -> "QuietByte Post").
+The QuietByte Office wordmark from 0008 is wider than the ONLYOFFICE logo and was cut off by the fixed button width.
+Patch: patches/desktop-apps/0009-home-button-width-and-post-tab-title.patch (applies after 0004-0008).

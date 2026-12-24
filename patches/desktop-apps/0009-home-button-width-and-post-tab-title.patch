@@ -1,0 +1,42 @@
+--- a/win-linux/src/windows/cwindowbase.h
++++ b/win-linux/src/windows/cwindowbase.h
+@@ -45,7 +45,7 @@
+ #define EDITOR_WINDOW_MIN_WIDTH  920
+ #define SCREEN_THRESHOLD_SIZE    QSize(1366,768)
+ 
+-#define BUTTON_MAIN_WIDTH   112
++#define BUTTON_MAIN_WIDTH   140  // QuietByte Office (2026-12-24): room for the wider wordmark
+ #define BUTTON_MAIN_LEFT_MARGIN 4
+ #define MAIN_WINDOW_BORDER_WIDTH 3
+ #define WINDOW_TITLE_MIN_WIDTH 200
+--- a/win-linux/src/prop/cmainpanelimpl.cpp
++++ b/win-linux/src/prop/cmainpanelimpl.cpp
+@@ -136,7 +136,7 @@
+     CMainPanel::updateScaling(dpiratio);
+ 
+     m_pButtonMain->setIcon(":/logo.svg", AscAppManager::themes().current().isDark() ? "logo-light" : "logo-dark");
+-    m_pButtonMain->setIconSize(QSize(85,20)*dpiratio);
++    m_pButtonMain->setIconSize(QSize(120,20)*dpiratio);  // QuietByte Office (2026-12-24)
+ }
+ 
+ void CMainPanelImpl::applyTheme(const std::wstring& theme)
+@@ -145,7 +145,7 @@
+ 
+     double dpiratio = scaling();
+     m_pButtonMain->setIcon(":/logo.svg", AscAppManager::themes().current().isDark() ? "logo-light" : "logo-dark");
+-    m_pButtonMain->setIconSize(QSize(85,20)*dpiratio);
++    m_pButtonMain->setIconSize(QSize(120,20)*dpiratio);  // QuietByte Office (2026-12-24)
+ }
+ 
+ void CMainPanelImpl::onLocalOptions(const QString& json)
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -1336,7 +1336,7 @@
+                         {"portal", qb_base + qb_query},
+                         {"provider", "graphite"},
+                         {"entrypage", "/"},
+-                        {"title", "Mail"}}));
++                        {"title", "QuietByte Post"}}));
+                 }
+             } else {
+                 // Mail is already open: reuse its tab instead of opening a second one.
