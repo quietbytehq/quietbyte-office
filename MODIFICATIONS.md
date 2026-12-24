@@ -38,7 +38,8 @@ Patch: patches/desktop-apps/0006-splash-about-notice-forward-args.patch. Based o
 ## 0007 - 2026-12-24 - desktop-apps: the splash waits for the first page
 Files: win-linux/src/qbsplash.h, win-linux/src/cascapplicationmanagerwrapper.cpp (applies after 0006)
 The splash now stays until the first page (start page or an editor) has loaded instead of closing as soon as a
-window appears, so there is no blank white window in between. It still closes 4 s after a window appeared or 10 s
+window appears, plus 1 s because ONLYOFFICE reports "ready" before it has hidden its loading layer and drawn the page
+(measured in the test5 install test: ready by ~1.1 s, page drawn at ~2.1 s), so there is no blank window in between. It still closes 4 s after a window appeared or 10 s
 after start at the latest, and shows for at least 1.2 s. `CAscApplicationManagerWrapper::onDocumentReady` (called
 for the start page and for editor windows) tells the splash the page is ready.
 Checked: compiles and links against Qt 5 with -Wall -Wextra; timing tested on a virtual screen (page ready at
