@@ -104,7 +104,13 @@ the Mail service at sign-in.
 ## Open points
 
 - **Code signing**: unsigned installers trigger SmartScreen. Needs a certificate (or Microsoft Store packaging).
-- **No console window for the Mail service**: `graphite-core.exe` is a console program, so the Startup shortcut
-  starts it minimised. A small Graphite Mail change (`windows_subsystem = "windows"` for graphite-core) removes it.
-- **ONLYOFFICE notices**: unchanged, as on Linux. Our names and icons appear only on shortcuts, file types and
-  the installer.
+- **No console window for the Mail service**: done in Graphite Mail PR #36 (release builds of `graphite-core.exe`
+  use the windows subsystem). Its CI run built it and checked that it starts and answers on Windows. Until #36 is
+  merged, use the `graphite-core-windows-x64` artifact of that PR's run.
+- **Attachments open in the suite**: also #36. Graphite Mail looks for `DesktopEditors.exe` in the installer's
+  default folder, `%LOCALAPPDATA%\Programs\QuietByte Office`. If the install folder is changed in the installer,
+  attachments open in the default app instead (still usually the suite, through the file types).
+- **ONLYOFFICE notices**: kept, as on Linux (About screen, MODIFICATIONS.md). Since patches 0008-0012 the editors,
+  home button, mail tab and window titles show the QuietByte names; apply the same patches for Windows.
+- **Window class on Windows**: Linux sets an X11 instance name in the launcher script; on Windows the shortcuts
+  carry the QuietByte names and icons, and task bar grouping uses the app ID. Check grouping on the test VM.

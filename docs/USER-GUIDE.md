@@ -36,6 +36,8 @@ QuietByte Office is already open uses the running app.
 
 ## Mail (QuietByte Post)
 
+![QuietByte Post, first start](images/post-welcome.png)
+
 The first time you open Post, sign in to your Microsoft 365 or Gmail account. Your mail is downloaded so you can
 read it offline. Your sign-in is kept in your system's keyring (GNOME Keyring or KWallet), not in QuietByte's
 files.
