@@ -53,6 +53,9 @@ cat > "$P/quietbyte-office" <<'WRAP'
 export QT_QPA_PLATFORM=xcb
 # Load the bundled Qt 5.9 libraries first; the system Qt 5.15 xcb plugin is incompatible.
 export LD_LIBRARY_PATH="/opt/quietbyte-office${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Windows get the X11 instance name "quietbyte-office", so docks and task bars show them under QuietByte Office
+# (quietbyte-office.desktop, StartupWMClass) and never mix them up with an installed ONLYOFFICE.
+export RESOURCE_NAME=quietbyte-office
 exec /opt/quietbyte-office/DesktopEditors "$@"
 WRAP
 chmod 755 "$P/quietbyte-office"

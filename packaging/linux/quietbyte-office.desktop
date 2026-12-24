@@ -9,3 +9,4 @@ Terminal=false
 Categories=Office;
 Keywords=office;documents;spreadsheets;presentations;pdf;mail;
 StartupNotify=true
+StartupWMClass=quietbyte-office

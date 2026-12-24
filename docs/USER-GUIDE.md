@@ -51,6 +51,15 @@ systemctl --user status graphite-core     # shows whether it is running
 QuietByte Post keeps its mail separately from a standalone Graphite Mail install
 (in `~/.config/quietbyte-office`), so you can use both.
 
+Inside the suite, Post follows QuietByte Office's light or dark theme (Settings > Theme on the start screen). If you
+pick Dark or Light in Post itself, that choice wins; "Match the office suite" goes back to following the suite.
+
+Attachments open where they belong: documents in QuietByte Write, spreadsheets (and CSV) in Ledger, presentations
+in Deck and PDFs in Proof, each in its own window. Other files open in your computer's default app.
+
+**Send later** (Microsoft 365 accounts): the arrow next to Send gives a send time. Microsoft holds the message and
+sends it then, even if your computer is off; deleting it from the Outbox cancels it.
+
 ### Email links
 
 To have email links (mailto:) in your browser and other apps open QuietByte Post with a new message:
