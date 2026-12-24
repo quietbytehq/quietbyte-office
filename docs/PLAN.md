@@ -133,3 +133,20 @@ Target: v0.1 in about 4–6 weeks of part-time work.
   0.5 s but the start page is drawn only at ~2.1-2.4 s. First 0007 closed the splash at ~1.3 s; with +1 s after
   ready it closes at ~1.6 s, so a short half-drawn window remains on the (slow, software-rendered) test screen.
   Next: look at test5 on a real laptop before tuning further (e.g. longer wait after ready, or a real "page drawn" signal).
+
+### 2026-12-24 10:00-12:00 PKT: own wordmarks, Post in the suite look (test6, test7)
+- Faisal: make Post look like the ONLYOFFICE apps (only in QuietByte Post, standalone Graphite Mail unchanged) and
+  replace the ONLYOFFICE logo at the top left with the app's name and icon.
+- Licence: the ONLYOFFICE 10 additional terms we build from ask for notices (kept: About screen, splash, MODIFICATIONS.md)
+  and give no trademark licence; their trademark policy asks modified versions to use their own branding. So the
+  logo is replaced, the credit stays.
+- Patch 0008 + web-apps 0001: "QuietByte Office" + fan on the home button; each editor's header shows its own icon and
+  name (QuietByte Write/Ledger/Deck/Proof), light and dark variants, not a link. Patch 0009: wider home button
+  (112 -> 140 px) and the mail tab titled "QuietByte Post".
+- Graphite Mail PR #33 (suite style, `VITE_APP_STYLE=suite`): flat panels, editors-style ribbon tabs, grey line icons,
+  colours from the start screen, Open Sans bundled; light/dark follows the editors' theme
+  (window.RendererProcessVariable.theme). 162 tests pass on qbo-integration, npm audit 0.
+- test6 (c2e37dd7...) and test7 (47a6b157...): install tests pass on clean 24.04 and 26.04 (test6; test7 running).
+  Editors never finish loading in the test container, so the editor-header wordmark is checked in the compiled CSS
+  and needs a look on a real laptop.
+- Open: Mail tab still shows the generic globe tab icon (shared by all cloud portals).
