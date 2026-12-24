@@ -31,7 +31,7 @@ done
 echo "== staging"
 rm -rf "$STAGE"                      # our own staging dir only
 P="$STAGE/opt/quietbyte-office"
-mkdir -p "$P" "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" \
+mkdir -p "$P" "$STAGE/DEBIAN" "$STAGE/usr/bin" "$STAGE/usr/share/applications" "$STAGE/usr/share/metainfo" \
          "$STAGE/usr/share/icons/hicolor/scalable/apps" "$STAGE/usr/lib/systemd/user" \
          "$STAGE/usr/share/doc/quietbyte-office"
 
@@ -62,6 +62,7 @@ chmod 755 "$P/quietbyte-office"
 ln -s /opt/quietbyte-office/quietbyte-office "$STAGE/usr/bin/quietbyte-office"
 
 install -m 644 "$REPO"/packaging/linux/quietbyte-*.desktop "$STAGE/usr/share/applications/"
+install -m 644 "$REPO/packaging/linux/uk.quietbytehq.QuietByteOffice.metainfo.xml" "$STAGE/usr/share/metainfo/"
 install -m 644 "$REPO"/packaging/icons/scalable/quietbyte-*.svg "$STAGE/usr/share/icons/hicolor/scalable/apps/"
 install -m 644 "$REPO/packaging/icons/suite/quietbyte-office.svg" "$STAGE/usr/share/icons/hicolor/scalable/apps/"
 for d in "$REPO"/packaging/icons/suite/hicolor/*/apps; do                # small sizes use the plain fan

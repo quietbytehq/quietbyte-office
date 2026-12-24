@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- QuietByte Office: AppStream metadata, so software centres (GNOME Software, Discover) show the suite properly. -->
+<component type="desktop-application">
+  <id>uk.quietbytehq.QuietByteOffice</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>QuietByte Office</name>
+  <summary>Documents, spreadsheets, presentations, PDF and email in one app</summary>
+  <developer id="uk.quietbytehq">
+    <name>Quiet Byte</name>
+  </developer>
+  <description>
+    <p>
+      QuietByte Office is an office suite with six apps: QuietByte Write for documents, Ledger for spreadsheets,
+      Deck for presentations, Proof for PDF files and Post for email, calendar and contacts. Each opens in its own
+      window, and the QuietByte Office start screen holds them all as tabs.
+    </p>
+    <ul>
+      <li>Opens and saves Microsoft Office and OpenDocument files (DOCX, XLSX, PPTX, ODT, ODS, ODP) and PDF</li>
+      <li>Email for Microsoft 365 and Gmail that works offline, next to your documents</li>
+      <li>Attachments open in the right app; email links open a new message in Post</li>
+      <li>Light and dark themes</li>
+    </ul>
+    <p>
+      QuietByte Office is a modified version of the ONLYOFFICE Desktop Editors by Ascensio System SIA, licensed
+      under the GNU AGPL v3 with ONLYOFFICE's additional terms. Mail is powered by Graphite Mail. It is not affiliated
+      with or endorsed by Ascensio System SIA.
+    </p>
+  </description>
+  <launchable type="desktop-id">quietbyte-office.desktop</launchable>
+  <url type="homepage">https://github.com/quietbytehq/quietbyte-office</url>
+  <url type="bugtracker">https://github.com/quietbytehq/quietbyte-office/issues</url>
+  <url type="vcs-browser">https://github.com/quietbytehq/quietbyte-office</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The start screen</caption>
+      <image>https://raw.githubusercontent.com/quietbytehq/quietbyte-office/main/docs/images/start-screen.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>QuietByte Post, the mail app</caption>
+      <image>https://raw.githubusercontent.com/quietbytehq/quietbyte-office/main/docs/images/post-welcome.png</image>
+    </screenshot>
+  </screenshots>
+  <provides>
+    <binary>quietbyte-office</binary>
+    <id>quietbyte-write.desktop</id>
+    <id>quietbyte-ledger.desktop</id>
+    <id>quietbyte-deck.desktop</id>
+    <id>quietbyte-proof.desktop</id>
+    <id>quietbyte-post.desktop</id>
+  </provides>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <keywords>
+    <keyword>document</keyword>
+    <keyword>spreadsheet</keyword>
+    <keyword>presentation</keyword>
+    <keyword>PDF</keyword>
+    <keyword>email</keyword>
+    <keyword>docx</keyword>
+    <keyword>xlsx</keyword>
+    <keyword>pptx</keyword>
+  </keywords>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0~test8" date="2026-12-24" type="development">
+      <description>
+        <p>Test build: QuietByte names in every window, Post with Graphite Mail 1.13, a splash that waits for the start page.</p>
+      </description>
+    </release>
+  </releases>
+</component>
