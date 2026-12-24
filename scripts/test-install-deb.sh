@@ -2,7 +2,8 @@
 # QuietByte Office: install a .deb in a clean Ubuntu container and check that it really runs.
 #   scripts/test-install-deb.sh dist-pkg/quietbyte-office_<ver>_amd64.deb [ubuntu:24.04 ...]
 # Checks: apt installs it with its dependencies, no missing libraries, launchers/icons/service present,
-# the editors start and stay up under a virtual display, graphite-core answers /health. The container gets 1 GB of
+# the editors start and stay up under a virtual display, a Write window finishes loading, graphite-core answers
+# /health. The container gets 1 GB of
 # shared memory: with Docker's default 64 MB the editors never get past their loading screen.
 # Log: ~/build-logs/quietbyte-office-installtest-<date>.log. Never retries.
 set -euo pipefail
@@ -57,6 +58,16 @@ for IMG in "${IMAGES[@]}"; do
                     sleep 0.9; xwd -root -silent > /tmp/s2.xwd; sleep 7; xwd -root -silent > /tmp/s3.xwd" || true
       for n in 1 2 3; do convert /tmp/s$n.xwd /out/$TAG-shot$n.png 2>/dev/null || true; done
       ls /out | grep "$TAG" || echo "no screenshots"
+      echo "== a Write window finishes loading"
+      pkill -x DesktopEditors || true; sleep 2
+      su tester -c "Xvfb :97 -screen 0 1280x800x24 >/dev/null 2>&1 & XP=\$!; sleep 1; export DISPLAY=:97; cd /tmp;
+                    /opt/quietbyte-office/quietbyte-office --force-use-window --new:word >/tmp/w.log 2>&1 & sleep 60;
+                    xwd -root -silent > /tmp/w.xwd; pkill -x DesktopEditors; sleep 2; kill \$XP" || true
+      convert /tmp/w.xwd /out/$TAG-write.png 2>/dev/null || true
+      colours=$(convert /tmp/w.xwd -format %k info: 2>/dev/null || echo 0)
+      # the loading skeleton has about 40 colours, a loaded editor about 2000
+      if [ "${colours:-0}" -gt 400 ]; then echo "PASS: a Write window loaded ($colours colours on screen)";
+      else echo "FAIL: the Write window did not finish loading in 60 s ($colours colours on screen)"; exit 1; fi
     fi
   '
   echo "=================== $IMG: ALL CHECKS PASSED"
