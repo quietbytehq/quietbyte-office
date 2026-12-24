@@ -24,8 +24,9 @@ tree in `src/` mounted.
 
 ```bash
 scripts/build.sh first          # first time: fetches every ONLYOFFICE repo at v10.0.0.176 (hours, ~38 GB)
-# apply our desktop-apps patches in order:
+# apply our patches in order (desktop-apps, then web-apps):
 cd src/desktop-apps && for p in ../../patches/desktop-apps/00*.patch; do git apply "$p"; done; cd -
+cd src/web-apps && for p in ../../patches/web-apps/00*.patch; do git apply "$p"; done; cd -
 scripts/build.sh incremental    # after any change: 15-20 minutes
 ```
 
@@ -38,7 +39,7 @@ cd ~/projects/graphite-mail-core            # a checkout of quietbytehq/graphite
 npm ci && npx vitest run
 cd src-tauri && nice -n 10 cargo build --release --bin graphite-core -j 6 && cd ..
 cd ~/projects/quietbyte-office
-GRAPHITE_MAIL_DIR=~/projects/graphite-mail-core scripts/build-mail-ui.sh   # web UI as "QuietByte Post"
+GRAPHITE_MAIL_DIR=~/projects/graphite-mail-core scripts/build-mail-ui.sh   # web UI as "QuietByte Post", suite style
 ```
 
 ## Package and test
