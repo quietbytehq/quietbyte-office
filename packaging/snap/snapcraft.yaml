@@ -48,6 +48,8 @@ plugs:
   browser-support:
     allow-sandbox: false   # the editors' Chromium (CEF) needs the browser shared memory rules, not its own sandbox
 
+# Each app's command carries its launcher options (as Exec in the .deb's menu entries), so `quietbyte-office.write`
+# opens a new document from a terminal too; build-snap.sh leaves only %U in the menu entries' Exec lines.
 apps:
   quietbyte-office:
     command: bin/qbo-snap-launch
@@ -71,27 +73,27 @@ apps:
       - wayland
       - x11
   write:
-    command: bin/qbo-snap-launch
+    command: bin/qbo-snap-launch --force-use-window --new:word
     desktop: gui/quietbyte-write.desktop
     extensions: [gnome]
     plugs: *plugs
   ledger:
-    command: bin/qbo-snap-launch
+    command: bin/qbo-snap-launch --force-use-window --new:cell
     desktop: gui/quietbyte-ledger.desktop
     extensions: [gnome]
     plugs: *plugs
   deck:
-    command: bin/qbo-snap-launch
+    command: bin/qbo-snap-launch --force-use-window --new:slide
     desktop: gui/quietbyte-deck.desktop
     extensions: [gnome]
     plugs: *plugs
   proof:
-    command: bin/qbo-snap-launch
+    command: bin/qbo-snap-launch --force-use-window
     desktop: gui/quietbyte-proof.desktop
     extensions: [gnome]
     plugs: *plugs
   post:
-    command: bin/qbo-snap-launch
+    command: bin/qbo-snap-launch --open-mail
     desktop: gui/quietbyte-post.desktop
     extensions: [gnome]
     plugs: *plugs

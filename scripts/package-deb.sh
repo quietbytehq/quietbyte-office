@@ -56,6 +56,12 @@ export LD_LIBRARY_PATH="/opt/quietbyte-office${LD_LIBRARY_PATH:+:$LD_LIBRARY_PAT
 # Windows get the X11 instance name "quietbyte-office", so docks and task bars show them under QuietByte Office
 # (quietbyte-office.desktop, StartupWMClass) and never mix them up with an installed ONLYOFFICE.
 export RESOURCE_NAME=quietbyte-office
+# Write, Ledger and Deck also open their file types: with a file, the launcher's --new:<type> is left out, so a
+# double-clicked document opens on its own (without an extra new document).
+for a in "$@"; do case "$a" in -*) ;; *) QB_FILE=1 ;; esac; done
+if [ -n "${QB_FILE:-}" ]; then
+  for a in "$@"; do shift; case "$a" in --new:*) ;; *) set -- "$@" "$a" ;; esac; done
+fi
 exec /opt/quietbyte-office/DesktopEditors "$@"
 WRAP
 chmod 755 "$P/quietbyte-office"

@@ -8,7 +8,7 @@ if ! answering; then
   mkdir -p "$SNAP_USER_COMMON"
   ( cd /opt/quietbyte-office/graphite-mail \
       && GRAPHITE_CORE_PORT=$PORT XDG_CONFIG_HOME="$SNAP_USER_DATA/.config/quietbyte-office" \
-         setsid /opt/quietbyte-office/graphite-core >>"$SNAP_USER_COMMON/graphite-core.log" 2>&1 < /dev/null & )
+         /opt/quietbyte-office/graphite-core >>"$SNAP_USER_COMMON/graphite-core.log" 2>&1 < /dev/null & )
   for _ in $(seq 1 50); do answering && break; sleep 0.1; done
 fi
 exec /opt/quietbyte-office/quietbyte-office "$@"

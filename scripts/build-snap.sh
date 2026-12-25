@@ -28,7 +28,9 @@ install -m 644 "$REPO/packaging/icons/suite/quietbyte-office.svg" "$WORK/local/g
 for f in "$REPO"/packaging/linux/quietbyte-*.desktop; do
   n=$(basename "$f" .desktop)
   # Icons as paths inside the snap; snapcraft points Exec at the snap's own app (quietbyte-office.write and so on).
-  sed "s|^Icon=.*|Icon=\${SNAP}/usr/share/icons/hicolor/scalable/apps/$n.svg|" "$f" > "$WORK/local/gui/$n.desktop"
+  # The options are in the apps' commands (snapcraft.yaml), so Exec keeps only the file argument.
+  sed -e "s|^Icon=.*|Icon=\${SNAP}/usr/share/icons/hicolor/scalable/apps/$n.svg|" \
+      -e "s|^Exec=.*|Exec=quietbyte-office %U|" "$f" > "$WORK/local/gui/$n.desktop"
 done
 ln -f "$DEB" "$WORK/quietbyte-office.deb" 2>/dev/null || cp "$DEB" "$WORK/quietbyte-office.deb"
 
