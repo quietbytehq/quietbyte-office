@@ -135,3 +135,11 @@ Files: win-linux/src/cascapplicationmanagerwrapper.cpp
 - When the Post window is open, the request changes only the part of its address after #, which Graphite Mail reads
   without reloading (email links too), so a message being written there is kept.
 Patch: patches/desktop-apps/0015-send-by-email.patch.
+
+## 0016 - 2026-12-25 - desktop-apps: a double-clicked document opens on its own
+Files: win-linux/src/cascapplicationmanagerwrapper.cpp
+At start-up, --force-use-window added a new document unless an argument started with --edit/--view/--review/--new,
+so a plain file path (a document opened from the file manager through Write, Ledger, Deck or Proof) came with an
+extra blank document. A plain path now counts as a file. The launcher also leaves out --new:<type> when it gets a
+file (scripts/package-deb.sh).
+Patch: patches/desktop-apps/0016-plain-file-path-counts-as-file.patch.
