@@ -118,3 +118,20 @@ cascapplicationmanagerwrapper.cpp; packaging/linux/quietbyte-*.desktop (StartupW
   the Graphite Mail page) instead of a tab; a second launch brings it to the front. The Mail tab of the start page
   is unchanged. The app keeps running while the Post window is open and quits when it was the last window.
 Patch: patches/desktop-apps/0014-own-window-and-dock-icon-per-app.patch.
+
+## web-apps 0003 - 2026-12-25 - File > Send by email in the editors
+Files: apps/{documenteditor,spreadsheeteditor,presentationeditor,pdfeditor}/main/app/template/FileMenu.template,
+app/view/FileMenu.js, app/controller/LeftMenu.js, resources/less/app.less
+A "Send by email" item in the File menu of Write, Ledger, Deck and Proof, shown in the desktop app for local files.
+It sends the command qb:send-by-email to the desktop app (desktop-apps patch 0015), which opens a new QuietByte Post
+message with the saved file attached. Envelope icon drawn in CSS in the theme's icon colour.
+Patch: patches/web-apps/0003-send-by-email-in-file-menu.patch.
+
+## 0015 - 2026-12-25 - desktop-apps: Send by email
+Files: win-linux/src/cascapplicationmanagerwrapper.cpp
+- The command qb:send-by-email (File > Send by email, web-apps patch 0003) opens a new QuietByte Post message with
+  the editor's saved local file attached; a document that was never saved, or has unsaved changes, gets a request
+  to save first. The option --qb-attach=<file> does the same from the command line.
+- When the Post window is open, the request changes only the part of its address after #, which Graphite Mail reads
+  without reloading (email links too), so a message being written there is kept.
+Patch: patches/desktop-apps/0015-send-by-email.patch.

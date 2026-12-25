@@ -1,0 +1,111 @@
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -394,6 +394,37 @@
+             QbSplash::pageReady(150);   // QuietByte Office (2026-12-24): the start page is on screen
+             return true;
+         } else
++        if ( cmd.find(L"qb:send-by-email") != std::wstring::npos ) {
++            // QuietByte Office (2026-12-25): File > Send by email in an editor (web-apps patch 0003): a new QuietByte
++            // Post message with the document attached. Only the saved file can be sent, so an unsaved document or
++            // unsaved changes get a request to save first.
++            const int qb_sid = event->get_SenderId();
++            QWidget * qb_parent = nullptr;
++            CTabPanel * qb_panel = nullptr;
++            if ( CEditorWindow * qb_editor = editorWindowFromViewId(qb_sid) ) {
++                qb_parent = qb_editor;
++                qb_panel = qb_editor->mainView();
++            } else
++            if ( m_pMainWindow && m_pMainWindow->tabWidget() ) {
++                const int qb_index = m_pMainWindow->tabWidget()->tabIndexByView(qb_sid);
++                if ( !(qb_index < 0) ) {
++                    qb_parent = m_pMainWindow;
++                    qb_panel = m_pMainWindow->tabWidget()->panel(qb_index);
++                }
++            }
++            const CAscTabData * qb_doc = qb_panel ? qb_panel->data() : nullptr;
++            if ( qb_doc ) {
++                const QString qb_path = QString::fromStdWString(qb_doc->url());
++                if ( !qb_doc->isLocal() || qb_path.isEmpty() || !QFileInfo(qb_path).isFile() )
++                    CMessage::info(qb_parent, tr("Save the document on your computer first (Ctrl+S), then choose Send by email again."));
++                else
++                if ( qb_doc->hasChanges() )
++                    CMessage::info(qb_parent, tr("Save your changes first (Ctrl+S) so the email has the latest version, then choose Send by email again."));
++                else
++                    handleInputCmd({L"--open-mail", L"--qb-attach=" + qb_path.toStdWString()});
++            }
++            return true;
++        } else
+         if ( cmd.find(L"app:onready") != std::wstring::npos ) {
+             GET_REGISTRY_SYSTEM(reg_system)
+             GET_REGISTRY_USER(reg_user)
+@@ -1164,6 +1195,8 @@
+     std::wstring qb_open_mail;
+     // QuietByte Office (2026-12-23): a mailto: argument opens the Mail tab with a new message to that address.
+     std::wstring qb_mailto;
++    // QuietByte Office (2026-12-25): --qb-attach=<file>: a new message with that file attached (Send by email)
++    std::wstring qb_attach;
+ 
+     for (const auto& arg: vargs) {
+         if ( arg == L"--open-mail" || arg.rfind(L"--open-mail=", 0) == 0 ) {
+@@ -1174,6 +1207,10 @@
+             qb_mailto = arg;
+             continue;
+         }
++        if ( arg.rfind(L"--qb-attach=", 0) == 0 ) {
++            qb_attach = arg.substr(12);
++            continue;
++        }
+ 
+         COpenOptions open_opts;
+         open_opts.name = QCoreApplication::translate("CAscTabWidget", "Document");
+@@ -1337,26 +1374,33 @@
+         }
+     }
+ 
+-    if ( !qb_mailto.empty() && qb_open_mail.empty() )
++    if ( (!qb_mailto.empty() || !qb_attach.empty()) && qb_open_mail.empty() )
+         qb_open_mail = L"http://127.0.0.1:47610";
+ 
+     if ( !qb_open_mail.empty() ) {
+         const QString qb_base = QString::fromStdWString(qb_open_mail);
+-        // The Mail page reads ?mailto= and starts a new message; the address itself is checked there.
+-        const QString qb_query = qb_mailto.empty() ? QString() :
+-                QStringLiteral("?mailto=") + QString::fromLatin1(QUrl::toPercentEncoding(QString::fromStdWString(qb_mailto)));
++        // The Mail page reads mailto= and attach= and starts a new message; the values are checked there
++        // (Graphite Mail: takeHostCompose; attach= only inside the desktop app).
++        QStringList qb_parts;
++        if ( !qb_mailto.empty() )
++            qb_parts << QStringLiteral("mailto=") + QString::fromLatin1(QUrl::toPercentEncoding(QString::fromStdWString(qb_mailto)));
++        if ( !qb_attach.empty() )
++            qb_parts << QStringLiteral("attach=") + QString::fromLatin1(QUrl::toPercentEncoding(QString::fromStdWString(qb_attach)));
++        const QString qb_params = qb_parts.join('&');
+         // QuietByte Office (2026-12-25): the Post launcher and email links open Post in a window of its own, with its
+         // own dock icon (the Mail tab of the QuietByte Office window, opened from the start page, stays as it is).
+         // When the Post window is open already, it comes to the front (with the new message, for an email link).
+-        QTimer::singleShot(0, &_app, [qb_base, qb_query]{
++        QTimer::singleShot(0, &_app, [qb_base, qb_params]{
+             CAscApplicationManagerWrapper& app = CAscApplicationManagerWrapper::getInstance();
+-            const QString qb_url = qb_base + "/" + qb_query;
++            const QString qb_url = qb_base + "/" + (qb_params.isEmpty() ? QString() : QStringLiteral("?") + qb_params);
+             auto qb_it = app.m_winsReporter.find(qb_post_view_id);
+             if ( qb_post_view_id >= 0 && qb_it != app.m_winsReporter.end() ) {
+                 CPresenterWindow * qb_win = qb_it->second;
+-                if ( !qb_query.isEmpty() ) {
++                if ( !qb_params.isEmpty() ) {
++                    // Post is open: only the part after # changes, which the page reads without reloading, so a
++                    // message being written there stays.
+                     if ( CCefView * qb_cef = app.GetViewById(qb_post_view_id) )
+-                        qb_cef->load(qb_url.toStdWString());
++                        qb_cef->load((qb_base + "/#" + qb_params).toStdWString());
+                 }
+                 if ( qb_win->windowState() & Qt::WindowMinimized )
+                     qb_win->showNormal();
+@@ -1636,7 +1680,7 @@
+     handleInputCmd(in_args);
+     // QuietByte Office (2026-12-25): the Post launcher and email links open only the Post window
+     const bool qb_post_only = std::find_if(in_args.begin(), in_args.end(), [](const std::wstring& a){
+-            return a.rfind(L"--open-mail", 0) == 0 || a.rfind(L"mailto:", 0) == 0; }) != in_args.end();
++            return a.rfind(L"--open-mail", 0) == 0 || a.rfind(L"mailto:", 0) == 0 || a.rfind(L"--qb-attach=", 0) == 0; }) != in_args.end();
+     if ( _app.m_vecEditors.empty() && !_app.m_pMainWindow && !qb_post_only ) {
+         _app.m_pMainWindow = _app.prepareMainWindow();
+         _app.m_pMainWindow->show(_is_maximized);

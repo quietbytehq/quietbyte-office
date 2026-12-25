@@ -1,0 +1,2184 @@
+--- a/apps/documenteditor/main/app/template/FileMenu.template
++++ b/apps/documenteditor/main/app/template/FileMenu.template
+@@ -1,38 +1,39 @@
+-<div class="panel-menu" role="menubar" aria-label="<%= scope.ariaFileMenu %>">
+-    <li id="fm-btn-return" class="fm-btn" data-layout-name="toolbar-file-close"></li>
+-    <li class="devider devider-small"></li>
+-    <li id="fm-btn-create" class="fm-btn"></li>
+-    <li id="fm-btn-recent" class="fm-btn"></li>
+-    <li class="devider devider-small"></li>
+-    <li id="fm-btn-save" class="fm-btn" data-layout-name="toolbar-file-save"></li>
+-    <li id="fm-btn-edit" class="fm-btn"></li>
+-    <li id="fm-btn-download" class="fm-btn"></li>
+-    <li id="fm-btn-save-copy" class="fm-btn"></li>
+-    <li id="fm-btn-save-desktop" class="fm-btn"></li>
+-    <li id="fm-btn-print" class="fm-btn"></li>
+-    <li id="fm-btn-print-with-preview" class="fm-btn"></li>
+-    <li id="fm-btn-rename" class="fm-btn"></li>
+-    <li id="fm-btn-protect" class="fm-btn"></li>
+-    <li class="devider"></li>
+-    <li id="fm-btn-info" class="fm-btn" data-layout-name="toolbar-file-info"></li>
+-    <li id="fm-btn-history" class="fm-btn"></li>
+-    <li id="fm-btn-rights" class="fm-btn"></li>
+-    <li id="fm-btn-back" class="fm-btn"></li>
+-    <li class="devider-last"></li>
+-    <li class="devider"></li>
+-    <li id="fm-btn-settings" class="fm-btn" data-layout-name="toolbar-file-settings"></li>
+-    <li id="fm-btn-help" class="fm-btn"></li>
+-    <li id="fm-btn-suggest" class="fm-btn"></li>
+-</div>
+-<div class="panel-context">
+-    <div id="panel-saveas" class="content-box"></div>
+-    <div id="panel-savecopy" class="content-box"></div>
+-    <div id="panel-recentfiles" class="content-box"></div>
+-    <div id="panel-createnew" class="content-box"></div>
+-    <div id="panel-info" class="content-box"></div>
+-    <div id="panel-rights" class="content-box"></div>
+-    <div id="panel-settings" class="content-box"></div>
+-    <div id="panel-help" class="content-box"></div>
+-    <div id="panel-protect" class="content-box"></div>
+-    <div id="panel-print" class="content-box"></div>
++<div class="panel-menu" role="menubar" aria-label="<%= scope.ariaFileMenu %>">
++    <li id="fm-btn-return" class="fm-btn" data-layout-name="toolbar-file-close"></li>
++    <li class="devider devider-small"></li>
++    <li id="fm-btn-create" class="fm-btn"></li>
++    <li id="fm-btn-recent" class="fm-btn"></li>
++    <li class="devider devider-small"></li>
++    <li id="fm-btn-save" class="fm-btn" data-layout-name="toolbar-file-save"></li>
++    <li id="fm-btn-edit" class="fm-btn"></li>
++    <li id="fm-btn-download" class="fm-btn"></li>
++    <li id="fm-btn-save-copy" class="fm-btn"></li>
++    <li id="fm-btn-save-desktop" class="fm-btn"></li>
++    <li id="fm-btn-print" class="fm-btn"></li>
++    <li id="fm-btn-print-with-preview" class="fm-btn"></li>
++    <li id="fm-btn-qb-sendmail" class="fm-btn"></li>
++    <li id="fm-btn-rename" class="fm-btn"></li>
++    <li id="fm-btn-protect" class="fm-btn"></li>
++    <li class="devider"></li>
++    <li id="fm-btn-info" class="fm-btn" data-layout-name="toolbar-file-info"></li>
++    <li id="fm-btn-history" class="fm-btn"></li>
++    <li id="fm-btn-rights" class="fm-btn"></li>
++    <li id="fm-btn-back" class="fm-btn"></li>
++    <li class="devider-last"></li>
++    <li class="devider"></li>
++    <li id="fm-btn-settings" class="fm-btn" data-layout-name="toolbar-file-settings"></li>
++    <li id="fm-btn-help" class="fm-btn"></li>
++    <li id="fm-btn-suggest" class="fm-btn"></li>
++</div>
++<div class="panel-context">
++    <div id="panel-saveas" class="content-box"></div>
++    <div id="panel-savecopy" class="content-box"></div>
++    <div id="panel-recentfiles" class="content-box"></div>
++    <div id="panel-createnew" class="content-box"></div>
++    <div id="panel-info" class="content-box"></div>
++    <div id="panel-rights" class="content-box"></div>
++    <div id="panel-settings" class="content-box"></div>
++    <div id="panel-help" class="content-box"></div>
++    <div id="panel-protect" class="content-box"></div>
++    <div id="panel-print" class="content-box"></div>
+ </div>
+\ No newline at end of file
+--- a/apps/documenteditor/main/app/view/FileMenu.js
++++ b/apps/documenteditor/main/app/view/FileMenu.js
+@@ -168,6 +168,19 @@
+                 dataHintOffset: [2, 14]
+             });
+ 
++            // QuietByte Office (2026-12-25): Send by email - a new QuietByte Post message with this file (local files in the desktop app)
++            this.miQbSendMail = new Common.UI.MenuItem({
++                el      : $markup.elementById('#fm-btn-qb-sendmail'),
++                action  : 'qb-sendmail',
++                caption : 'Send by email',
++                canFocused: false,
++                dataHint: 1,
++                dataHintDirection: 'left-top',
++                dataHintOffset: [-2, 22],
++                dataHintTitle: 'M',
++                iconCls: 'menu__icon btn-qb-sendmail'
++            });
++
+             this.miPrintWithPreview = new Common.UI.MenuItem({
+                 el      : $markup.elementById('#fm-btn-print-with-preview'),
+                 action  : 'printpreview',
+@@ -336,6 +349,7 @@
+                 this.miSaveAs,
+                 this.miPrint,
+                 this.miPrintWithPreview,
++                this.miQbSendMail,
+                 this.miRename,
+                 this.miProtect,
+                 this.miRecent,
+@@ -434,6 +448,7 @@
+             this.miEdit[canEdit?'show':'hide']();
+             this.miPrint[this.mode.canPrint && !this.mode.canPreviewPrint ?'show':'hide']();
+             this.miPrintWithPreview[this.mode.canPreviewPrint?'show':'hide']();
++            this.miQbSendMail[(this.mode.isDesktopApp && this.mode.isOffline) ? 'show' : 'hide']();  // QuietByte Office (2026-12-25)
+             this.miRename[(this.mode.canRename && !this.mode.isDesktopApp) ?'show':'hide']();
+             this.miProtect[(this.mode.isSignatureSupport || this.mode.isPasswordSupport) ?'show':'hide']();
+ 
+--- a/apps/documenteditor/main/app/controller/LeftMenu.js
++++ b/apps/documenteditor/main/app/controller/LeftMenu.js
+@@ -260,6 +260,9 @@
+                 if ( isopts ) close_menu = false;
+                 else this.clickSaveAsFormat(undefined, undefined, true);
+                 break;
++            case 'qb-sendmail':  // QuietByte Office (2026-12-25): the desktop app opens a new QuietByte Post message with this file
++                window.AscDesktopEditor && window.AscDesktopEditor.execCommand('qb:send-by-email', '');
++                break;
+             case 'print': this.api.asc_Print(new Asc.asc_CDownloadOptions(null, Common.Utils.isChrome || Common.Utils.isOpera || Common.Utils.isGecko && Common.Utils.firefoxVersion>86)); break;
+             case 'exit': Common.NotificationCenter.trigger('goback'); break;
+             case 'edit':
+--- a/apps/documenteditor/main/resources/less/app.less
++++ b/apps/documenteditor/main/resources/less/app.less
+@@ -1,293 +1,293 @@
+-//
+-// Common
+-// --------------------------------------------------
+-
+-// App variables
+-@import "variables.less";
+-
+-@import "../../../../common/main/resources/less/asc-mixins.less";
+-
+-// Bootstrap overwrite
+-@import "../../../../common/main/resources/less/variables.less";
+-@import "../../../../common/main/resources/less/colors-table.less";
+-@import "../../../../common/main/resources/less/colors-table-classic.less";
+-@import "../../../../common/main/resources/less/colors-table-dark.less";
+-@import "../../../../common/main/resources/less/colors-table-dark-contrast.less";
+-@import "../../../../common/main/resources/less/colors-table-gray.less";
+-@import "../../../../common/main/resources/less/colors-table-white.less";
+-@import "../../../../common/main/resources/less/colors-table-night.less";
+-
+-//
+-// Bootstrap
+-// --------------------------------------------------
+-
+-// Core variables and mixins
+-//@import "../../../../vendor/bootstrap/less/variables.less";
+-@import "../../../../common/main/resources/mods/less/mixins";
+-
+-// Reset
+-@import "../../../../common/main/resources/mods/less/normalize";
+-//@import "print.less";
+-
+-// Core CSS
+-@import "../../../../common/main/resources/mods/less/scaffolding";
+-@import "../../../../common/main/resources/mods/less/type";
+-//@import "code.less";
+-//@import "grid.less";
+-//@import "tables.less";
+-@import "../../../../common/main/resources/mods/less/forms.less";
+-@import "../../../../common/main/resources/mods/less/buttons.less";
+-
+-// Components
+-@import "../../../../common/main/resources/mods/less/component-animations.less";
+-//@import "glyphicons.less";
+-@import "../../../../common/main/resources/mods/less/dropdowns.less";
+-@import "../../../../common/main/resources/mods/less/button-groups.less";
+-@import "../../../../common/main/resources/mods/less/input-groups.less";
+-//@import "navs.less";
+-//@import "navbar.less";
+-//@import "breadcrumbs.less";
+-//@import "pagination.less";
+-//@import "pager.less";
+-//@import "labels.less";
+-//@import "badges.less";
+-//@import "jumbotron.less";
+-//@import "thumbnails.less";
+-//@import "alerts.less";
+-//@import "progress-bars.less";
+-//@import "media.less";
+-//@import "list-group.less";
+-//@import "panels.less";
+-//@import "wells.less";
+-//@import "close.less";
+-
+-// Components w/ JavaScript
+-//@import "modals.less";
+-@import "../../../../common/main/resources/mods/less/tooltip.less";
+-//@import "popovers.less";
+-//@import "carousel.less";
+-
+-// Utility classes
+-@import "../../../../common/main/resources/mods/less/utilities.less";
+-@import "../../../../common/main/resources/mods/less/responsive-utilities.less";
+-
+-//
+-// Perfect scrollbar
+-// --------------------------------------------------
+-
+-@import (inline) "../../../../../vendor/perfect-scrollbar/src/perfect-scrollbar.css";
+-
+-//
+-// Common
+-// --------------------------------------------------
+-
+-@import "../../../../common/main/resources/less/header.less";
+-@import "../../../../common/main/resources/less/buttons.less";
+-@import "../../../../common/main/resources/less/dropdown-menu.less";
+-@import "../../../../common/main/resources/less/dropdown-submenu.less";
+-@import "../../../../common/main/resources/less/separator.less";
+-@import "../../../../common/main/resources/less/input.less";
+-@import "../../../../common/main/resources/less/combobox.less";
+-@import "../../../../common/main/resources/less/window.less";
+-@import "../../../../common/main/resources/less/spinner.less";
+-@import "../../../../common/main/resources/less/loadmask.less";
+-@import "../../../../common/main/resources/less/checkbox.less";
+-@import "../../../../common/main/resources/less/radiobox.less";
+-@import "../../../../common/main/resources/less/dataview.less";
+-@import "../../../../common/main/resources/less/listview.less";
+-@import "../../../../common/main/resources/less/treeview.less";
+-@import "../../../../common/main/resources/less/colorpalette.less";
+-@import "../../../../common/main/resources/less/theme-colorpalette.less";
+-@import "../../../../common/main/resources/less/dimension-picker.less";
+-@import "../../../../common/main/resources/less/hsb-colorpicker.less";
+-@import "../../../../common/main/resources/less/table-styler.less";
+-@import "../../../../common/main/resources/less/extended-color-picker.less";
+-@import "../../../../common/main/resources/less/layout.less";
+-@import "../../../../common/main/resources/less/combo-border-size.less";
+-@import "../../../../common/main/resources/less/combo-dataview.less";
+-@import "../../../../common/main/resources/less/slider.less";
+-@import "../../../../common/main/resources/less/multislider-gradient.less";
+-@import "../../../../common/main/resources/less/advanced-settings-window.less";
+-@import "../../../../common/main/resources/less/chat.less";
+-@import "../../../../common/main/resources/less/comments.less";
+-@import "../../../../common/main/resources/less/searchdialog.less";
+-@import "../../../../common/main/resources/less/about.less";
+-@import "../../../../common/main/resources/less/tooltip.less";
+-@import "../../../../common/main/resources/less/scroller.less";
+-@import "../../../../common/main/resources/less/synchronize-tip.less";
+-@import "../../../../common/main/resources/less/common.less";
+-@import "../../../../common/main/resources/less/switcher.less";
+-@import "../../../../common/main/resources/less/history.less";
+-@import "../../../../common/main/resources/less/opendialog.less";
+-@import "../../../../common/main/resources/less/review-changes.less";
+-@import "../../../../common/main/resources/less/plugins.less";
+-@import "../../../../common/main/resources/less/toolbar.less";
+-@import "../../../../common/main/resources/less/language-dialog.less";
+-@import "../../../../common/main/resources/less/winxp_fix.less";
+-@import "../../../../common/main/resources/less/calendar.less";
+-@import "../../../../common/main/resources/less/symboltable.less";
+-@import "../../../../common/main/resources/less/hint-manager.less";
+-@import "../../../../common/main/resources/less/bigscaling.less";
+-@import "../../../../common/main/resources/less/updown-picker.less";
+-@import "../../../../common/main/resources/less/macros-dialog.less";
+-@import "../../../../common/main/resources/less/statusbar.less";
+-@import "../../../../common/main/resources/less/shortcuts-dialog.less";
+-@import "../../../../common/main/resources/less/rightmenu.less";
+-
+-// App
+-// --------------------------------------------------
+-
+-@import "layout.less";
+-@import "toolbar.less";
+-@import "statusbar.less";
+-@import "leftmenu.less";
+-@import "filemenu.less";
+-@import "rightmenu.less";
+-@import "advanced-settings.less";
+-@import "navigation.less";
+-@import "thumbnails.less";
+-
+-@import "sprites/iconssmall@1x";
+-@import "sprites/iconsbig@1x";
+-@import "sprites/iconshuge@1x";
+-@import "sprites/iconssmall@1x.mod2";
+-@import "sprites/iconsbig@1x.mod2";
+-@import "sprites/iconshuge@1x.mod2";
+-@import "sprites/iconssmall@2x";
+-@import "sprites/iconsbig@2x";
+-@import "sprites/iconssmall@2x.mod2";
+-@import "sprites/iconsbig@2x.mod2";
+-@import "sprites/iconssmall@1.25x";
+-@import "sprites/iconsbig@1.25x";
+-@import "sprites/iconshuge@1.25x";
+-@import "sprites/iconssmall@1.25x.mod2";
+-@import "sprites/iconsbig@1.25x.mod2";
+-@import "sprites/iconshuge@1.25x.mod2";
+-@import "sprites/iconssmall@1.5x";
+-@import "sprites/iconsbig@1.5x";
+-@import "sprites/iconshuge@1.5x";
+-@import "sprites/iconssmall@1.5x.mod2";
+-@import "sprites/iconsbig@1.5x.mod2";
+-@import "sprites/iconshuge@1.5x.mod2";
+-@import "sprites/iconssmall@1.75x";
+-@import "sprites/iconsbig@1.75x";
+-@import "sprites/iconshuge@1.75x";
+-@import "sprites/iconssmall@1.75x.mod2";
+-@import "sprites/iconsbig@1.75x.mod2";
+-@import "sprites/iconshuge@1.75x.mod2";
+-@import "sprites/iconshuge@2x";
+-@import "sprites/iconshuge@2x.mod2";
+-
+-:root {
+-    //--big-icon-background-image:  ~"url(@{app-image-const-path}/iconsbig.png)";
+-    //--huge-icon-background-image: ~"url(@{app-image-const-path}/iconshuge.png)";
+-
+-    --big-icon-background-image-width: 56px;
+-    --huge-icon-background-image-width: 80px;
+-
+-    //@safari-fix-base-path: "resources/img";
+-    .safari {
+-        //--big-icon-background-image:  ~"url(@{safari-fix-base-path}/iconsbig.png)";
+-        //--huge-icon-background-image: ~"url(@{safari-fix-base-path}/iconshuge.png)";
+-    }
+-
+-    .pixel-ratio__1_5 {
+-        //--big-icon-background-image:  ~"url(@{app-image-const-path}/iconsbig@1.5x.png)";
+-        //--huge-icon-background-image: ~"url(@{app-image-const-path}/iconshuge@1.5x.png)";
+-
+-        &.safari {
+-            //--big-icon-background-image:  ~"url(@{safari-fix-base-path}/iconsbig@1.5x.png)";
+-            //--huge-icon-background-image: ~"url(@{safari-fix-base-path}/iconshuge@1.5x.png)";
+-        }
+-    }
+-
+-    .pixel-ratio__2 {
+-        //--big-icon-background-image:  ~"url(@{app-image-const-path}/iconsbig@2x.png)";
+-        //--huge-icon-background-image: ~"url(@{app-image-const-path}/iconshuge@2x.png)";
+-
+-        &.safari {
+-            //--big-icon-background-image:  ~"url(@{safari-fix-base-path}/iconsbig@2x.png)";
+-            //--huge-icon-background-image: ~"url(@{safari-fix-base-path}/iconshuge@2x.png)";
+-        }
+-    }
+-
+-    @huge-icon-background-image: var(--huge-icon-background-image);
+-}
+-
+-.font-size-tiny {
+-    .fontsize(9px); // 9px
+-    .fontsize(calc(@font-size-base-app - 2px)); // 9px
+-}
+-
+-.font-size-small {
+-    .fontsize(10px); // 10px
+-    .fontsize(calc(@font-size-base-app - 1px)); // 10px
+-}
+-
+-.font-size-normal {
+-    .fontsize(11px); // 11px
+-    .fontsize(@font-size-base-app); // 11px
+-}
+-
+-.font-size-medium {
+-    .fontsize(12px); // 12px
+-    .fontsize(calc(@font-size-base-app + 1px)); // 12px
+-}
+-
+-.font-size-large {
+-    .fontsize(13px); // 13px
+-    .fontsize(calc(@font-size-base-app + 2px)); // 13px
+-}
+-
+-.font-size-huge {
+-    .fontsize(14px); // 14px
+-    .fontsize(calc(@font-size-base-app + 3px)); // 14px
+-}
+-
+-.font-size-very-huge {
+-    .fontsize(16px); // 16px
+-    .fontsize(calc(@font-size-base-app + 5px)); // 16px
+-}
+-
+-// Skeleton of document
+-
+-#editor-container {
+-    background-color: @canvas-background;
+-}
+-
+-.doc-placeholder {
+-    background: @canvas-content-background;
+-    width: 794px;
+-    margin: 46px auto;
+-    height: 1123px;
+-    border: 1px solid @canvas-page-border;
+-    padding-top: 50px;
+-    position: absolute;
+-    left: 0;
+-    top: 0;
+-    right: 0;
+-    bottom: 0;
+-    z-index: 1;
+-
+-    > .line {
+-        height: 15px;
+-        margin: 30px 80px;
+-        background: fade(#000, 5%);
+-        overflow: hidden;
+-        position: relative;
+-    }
+-
+-    .content-theme-dark & {
+-        @canvas-content-dark-background: #3a3a3a;
+-        @canvas-content-dark-page-border: #616161;
+-        background-color: @canvas-content-dark-background;
+-        border-color: @canvas-content-dark-page-border;
+-
+-        > .line {
+-            background-color: fade(#fff, 5%);
+-        }
+-    }
+-}
++//
++// Common
++// --------------------------------------------------
++
++// App variables
++@import "variables.less";
++
++@import "../../../../common/main/resources/less/asc-mixins.less";
++
++// Bootstrap overwrite
++@import "../../../../common/main/resources/less/variables.less";
++@import "../../../../common/main/resources/less/colors-table.less";
++@import "../../../../common/main/resources/less/colors-table-classic.less";
++@import "../../../../common/main/resources/less/colors-table-dark.less";
++@import "../../../../common/main/resources/less/colors-table-dark-contrast.less";
++@import "../../../../common/main/resources/less/colors-table-gray.less";
++@import "../../../../common/main/resources/less/colors-table-white.less";
++@import "../../../../common/main/resources/less/colors-table-night.less";
++
++//
++// Bootstrap
++// --------------------------------------------------
++
++// Core variables and mixins
++//@import "../../../../vendor/bootstrap/less/variables.less";
++@import "../../../../common/main/resources/mods/less/mixins";
++
++// Reset
++@import "../../../../common/main/resources/mods/less/normalize";
++//@import "print.less";
++
++// Core CSS
++@import "../../../../common/main/resources/mods/less/scaffolding";
++@import "../../../../common/main/resources/mods/less/type";
++//@import "code.less";
++//@import "grid.less";
++//@import "tables.less";
++@import "../../../../common/main/resources/mods/less/forms.less";
++@import "../../../../common/main/resources/mods/less/buttons.less";
++
++// Components
++@import "../../../../common/main/resources/mods/less/component-animations.less";
++//@import "glyphicons.less";
++@import "../../../../common/main/resources/mods/less/dropdowns.less";
++@import "../../../../common/main/resources/mods/less/button-groups.less";
++@import "../../../../common/main/resources/mods/less/input-groups.less";
++//@import "navs.less";
++//@import "navbar.less";
++//@import "breadcrumbs.less";
++//@import "pagination.less";
++//@import "pager.less";
++//@import "labels.less";
++//@import "badges.less";
++//@import "jumbotron.less";
++//@import "thumbnails.less";
++//@import "alerts.less";
++//@import "progress-bars.less";
++//@import "media.less";
++//@import "list-group.less";
++//@import "panels.less";
++//@import "wells.less";
++//@import "close.less";
++
++// Components w/ JavaScript
++//@import "modals.less";
++@import "../../../../common/main/resources/mods/less/tooltip.less";
++//@import "popovers.less";
++//@import "carousel.less";
++
++// Utility classes
++@import "../../../../common/main/resources/mods/less/utilities.less";
++@import "../../../../common/main/resources/mods/less/responsive-utilities.less";
++
++//
++// Perfect scrollbar
++// --------------------------------------------------
++
++@import (inline) "../../../../../vendor/perfect-scrollbar/src/perfect-scrollbar.css";
++
++//
++// Common
++// --------------------------------------------------
++
++@import "../../../../common/main/resources/less/header.less";
++@import "../../../../common/main/resources/less/buttons.less";
++@import "../../../../common/main/resources/less/dropdown-menu.less";
++@import "../../../../common/main/resources/less/dropdown-submenu.less";
++@import "../../../../common/main/resources/less/separator.less";
++@import "../../../../common/main/resources/less/input.less";
++@import "../../../../common/main/resources/less/combobox.less";
++@import "../../../../common/main/resources/less/window.less";
++@import "../../../../common/main/resources/less/spinner.less";
++@import "../../../../common/main/resources/less/loadmask.less";
++@import "../../../../common/main/resources/less/checkbox.less";
++@import "../../../../common/main/resources/less/radiobox.less";
++@import "../../../../common/main/resources/less/dataview.less";
++@import "../../../../common/main/resources/less/listview.less";
++@import "../../../../common/main/resources/less/treeview.less";
++@import "../../../../common/main/resources/less/colorpalette.less";
++@import "../../../../common/main/resources/less/theme-colorpalette.less";
++@import "../../../../common/main/resources/less/dimension-picker.less";
++@import "../../../../common/main/resources/less/hsb-colorpicker.less";
++@import "../../../../common/main/resources/less/table-styler.less";
++@import "../../../../common/main/resources/less/extended-color-picker.less";
++@import "../../../../common/main/resources/less/layout.less";
++@import "../../../../common/main/resources/less/combo-border-size.less";
++@import "../../../../common/main/resources/less/combo-dataview.less";
++@import "../../../../common/main/resources/less/slider.less";
++@import "../../../../common/main/resources/less/multislider-gradient.less";
++@import "../../../../common/main/resources/less/advanced-settings-window.less";
++@import "../../../../common/main/resources/less/chat.less";
++@import "../../../../common/main/resources/less/comments.less";
++@import "../../../../common/main/resources/less/searchdialog.less";
++@import "../../../../common/main/resources/less/about.less";
++@import "../../../../common/main/resources/less/tooltip.less";
++@import "../../../../common/main/resources/less/scroller.less";
++@import "../../../../common/main/resources/less/synchronize-tip.less";
++@import "../../../../common/main/resources/less/common.less";
++@import "../../../../common/main/resources/less/switcher.less";
++@import "../../../../common/main/resources/less/history.less";
++@import "../../../../common/main/resources/less/opendialog.less";
++@import "../../../../common/main/resources/less/review-changes.less";
++@import "../../../../common/main/resources/less/plugins.less";
++@import "../../../../common/main/resources/less/toolbar.less";
++@import "../../../../common/main/resources/less/language-dialog.less";
++@import "../../../../common/main/resources/less/winxp_fix.less";
++@import "../../../../common/main/resources/less/calendar.less";
++@import "../../../../common/main/resources/less/symboltable.less";
++@import "../../../../common/main/resources/less/hint-manager.less";
++@import "../../../../common/main/resources/less/bigscaling.less";
++@import "../../../../common/main/resources/less/updown-picker.less";
++@import "../../../../common/main/resources/less/macros-dialog.less";
++@import "../../../../common/main/resources/less/statusbar.less";
++@import "../../../../common/main/resources/less/shortcuts-dialog.less";
++@import "../../../../common/main/resources/less/rightmenu.less";
++
++// App
++// --------------------------------------------------
++
++@import "layout.less";
++@import "toolbar.less";
++@import "statusbar.less";
++@import "leftmenu.less";
++@import "filemenu.less";
++@import "rightmenu.less";
++@import "advanced-settings.less";
++@import "navigation.less";
++@import "thumbnails.less";
++
++@import "sprites/iconssmall@1x";
++@import "sprites/iconsbig@1x";
++@import "sprites/iconshuge@1x";
++@import "sprites/iconssmall@1x.mod2";
++@import "sprites/iconsbig@1x.mod2";
++@import "sprites/iconshuge@1x.mod2";
++@import "sprites/iconssmall@2x";
++@import "sprites/iconsbig@2x";
++@import "sprites/iconssmall@2x.mod2";
++@import "sprites/iconsbig@2x.mod2";
++@import "sprites/iconssmall@1.25x";
++@import "sprites/iconsbig@1.25x";
++@import "sprites/iconshuge@1.25x";
++@import "sprites/iconssmall@1.25x.mod2";
++@import "sprites/iconsbig@1.25x.mod2";
++@import "sprites/iconshuge@1.25x.mod2";
++@import "sprites/iconssmall@1.5x";
++@import "sprites/iconsbig@1.5x";
++@import "sprites/iconshuge@1.5x";
++@import "sprites/iconssmall@1.5x.mod2";
++@import "sprites/iconsbig@1.5x.mod2";
++@import "sprites/iconshuge@1.5x.mod2";
++@import "sprites/iconssmall@1.75x";
++@import "sprites/iconsbig@1.75x";
++@import "sprites/iconshuge@1.75x";
++@import "sprites/iconssmall@1.75x.mod2";
++@import "sprites/iconsbig@1.75x.mod2";
++@import "sprites/iconshuge@1.75x.mod2";
++@import "sprites/iconshuge@2x";
++@import "sprites/iconshuge@2x.mod2";
++
++:root {
++    //--big-icon-background-image:  ~"url(@{app-image-const-path}/iconsbig.png)";
++    //--huge-icon-background-image: ~"url(@{app-image-const-path}/iconshuge.png)";
++
++    --big-icon-background-image-width: 56px;
++    --huge-icon-background-image-width: 80px;
++
++    //@safari-fix-base-path: "resources/img";
++    .safari {
++        //--big-icon-background-image:  ~"url(@{safari-fix-base-path}/iconsbig.png)";
++        //--huge-icon-background-image: ~"url(@{safari-fix-base-path}/iconshuge.png)";
++    }
++
++    .pixel-ratio__1_5 {
++        //--big-icon-background-image:  ~"url(@{app-image-const-path}/iconsbig@1.5x.png)";
++        //--huge-icon-background-image: ~"url(@{app-image-const-path}/iconshuge@1.5x.png)";
++
++        &.safari {
++            //--big-icon-background-image:  ~"url(@{safari-fix-base-path}/iconsbig@1.5x.png)";
++            //--huge-icon-background-image: ~"url(@{safari-fix-base-path}/iconshuge@1.5x.png)";
++        }
++    }
++
++    .pixel-ratio__2 {
++        //--big-icon-background-image:  ~"url(@{app-image-const-path}/iconsbig@2x.png)";
++        //--huge-icon-background-image: ~"url(@{app-image-const-path}/iconshuge@2x.png)";
++
++        &.safari {
++            //--big-icon-background-image:  ~"url(@{safari-fix-base-path}/iconsbig@2x.png)";
++            //--huge-icon-background-image: ~"url(@{safari-fix-base-path}/iconshuge@2x.png)";
++        }
++    }
++
++    @huge-icon-background-image: var(--huge-icon-background-image);
++}
++
++.font-size-tiny {
++    .fontsize(9px); // 9px
++    .fontsize(calc(@font-size-base-app - 2px)); // 9px
++}
++
++.font-size-small {
++    .fontsize(10px); // 10px
++    .fontsize(calc(@font-size-base-app - 1px)); // 10px
++}
++
++.font-size-normal {
++    .fontsize(11px); // 11px
++    .fontsize(@font-size-base-app); // 11px
++}
++
++.font-size-medium {
++    .fontsize(12px); // 12px
++    .fontsize(calc(@font-size-base-app + 1px)); // 12px
++}
++
++.font-size-large {
++    .fontsize(13px); // 13px
++    .fontsize(calc(@font-size-base-app + 2px)); // 13px
++}
++
++.font-size-huge {
++    .fontsize(14px); // 14px
++    .fontsize(calc(@font-size-base-app + 3px)); // 14px
++}
++
++.font-size-very-huge {
++    .fontsize(16px); // 16px
++    .fontsize(calc(@font-size-base-app + 5px)); // 16px
++}
++
++// Skeleton of document
++
++#editor-container {
++    background-color: @canvas-background;
++}
++
++.doc-placeholder {
++    background: @canvas-content-background;
++    width: 794px;
++    margin: 46px auto;
++    height: 1123px;
++    border: 1px solid @canvas-page-border;
++    padding-top: 50px;
++    position: absolute;
++    left: 0;
++    top: 0;
++    right: 0;
++    bottom: 0;
++    z-index: 1;
++
++    > .line {
++        height: 15px;
++        margin: 30px 80px;
++        background: fade(#000, 5%);
++        overflow: hidden;
++        position: relative;
++    }
++
++    .content-theme-dark & {
++        @canvas-content-dark-background: #3a3a3a;
++        @canvas-content-dark-page-border: #616161;
++        background-color: @canvas-content-dark-background;
++        border-color: @canvas-content-dark-page-border;
++
++        > .line {
++            background-color: fade(#fff, 5%);
++        }
++    }
++}
+ 
+ // QuietByte Office (2026-12-24): QuietByte Write wordmark in the header instead of the ONLYOFFICE logo.
+ // Modified version of ONLYOFFICE by Ascensio System SIA; see MODIFICATIONS.md. The About screen keeps the credit.
+@@ -319,3 +319,11 @@
+ #qb-appmark.qb-light {
+     background-image: ~"url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjQiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAxMjQgMjAiIGZpbGw9Im5vbmUiPjxzdmcgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJtd2xiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJBOUJFMCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI0NjBCNiIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJtd2xwYXBlciIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0U5RUVGNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI213bGJnKSIvPjxyZWN0IHg9IjEyOCIgeT0iMTI0IiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjI2MiIgcng9IjMwIiBmaWxsPSJ1cmwoI213bHBhcGVyKSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1MiwzMTgpIHJvdGF0ZSg0MCkiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIxMCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgcGFpbnQtb3JkZXI9InN0cm9rZSI+PHJlY3QgeD0iLTE3IiB5PSItMTM4IiB3aWR0aD0iMzQiIGhlaWdodD0iODQiIHJ4PSIxMiIgZmlsbD0iIzFGNUZCOCIvPjxyZWN0IHg9Ii0yNyIgeT0iLTU4IiB3aWR0aD0iNTQiIGhlaWdodD0iMjQiIHJ4PSI2IiBmaWxsPSIjMUY1RkI4Ii8+PHBhdGggZD0iTS0zMCwtMzQgSDMwIEwzNiwyNCBRMjIsNzAgMCwxMTggUS0yMiw3MCAtMzYsMjQgWiIgZmlsbD0iIzFGNUZCOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTIsMzE4KSByb3RhdGUoNDApIj48cGF0aCBkPSJNMCwyOCBWMTEyIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMCIgY3k9IjI0IiByPSI5IiBmaWxsPSIjRkZGRkZGIi8+PC9nPjwvc3ZnPjxwYXRoIGQ9Ik0zMC44MTU2NzM4MjgxMjUgMTQuNjIyMDcwMzEyNUMzMS40MDc3MTQ4NDM3NSAxNC42MjIwNzAzMTI1IDMxLjk1NzAzMTI1IDE0LjUxODMxMDU0Njg3NSAzMi40NTc1MTk1MzEyNSAxNC4zMjI5OTgwNDY4NzVMMzMuMjA4MjUxOTUzMTI1IDE1LjI1NjgzNTkzNzVIMzQuOTQ3NzUzOTA2MjVMMzMuNjM1NDk4MDQ2ODc1IDEzLjYwMjc4MzIwMzEyNUMzNC41MTQ0MDQyOTY4NzUgMTIuODA5MzI2MTcxODc1IDM1LjA1NzYxNzE4NzUgMTEuNTcwMzEyNSAzNS4wNTc2MTcxODc1IDkuOTU4OTg0Mzc1QzM1LjA1NzYxNzE4NzUgNi45ODY1NzIyNjU2MjUgMzMuMjI2NTYyNSA1LjI4MzY5MTQwNjI1IDMwLjgxNTY3MzgyODEyNSA1LjI4MzY5MTQwNjI1QzI4LjQwNDc4NTE1NjI1IDUuMjgzNjkxNDA2MjUgMjYuNTczNzMwNDY4NzUgNi45ODY1NzIyNjU2MjUgMjYuNTczNzMwNDY4NzUgOS45NTg5ODQzNzVDMjYuNTczNzMwNDY4NzUgMTIuOTEzMDg1OTM3NSAyOC40MDQ3ODUxNTYyNSAxNC42MjIwNzAzMTI1IDMwLjgxNTY3MzgyODEyNSAxNC42MjIwNzAzMTI1Wk0zMC4yNDE5NDMzNTkzNzUgMTEuMzc1IDMxLjQwMTYxMTMyODEyNSAxMi45MDA4Nzg5MDYyNUMzMS4yMTg1MDU4NTkzNzUgMTIuOTQzNjAzNTE1NjI1IDMxLjAyMzE5MzM1OTM3NSAxMi45NjgwMTc1NzgxMjUgMzAuODE1NjczODI4MTI1IDEyLjk2ODAxNzU3ODEyNUMyOS40MDU3NjE3MTg3NSAxMi45NjgwMTc1NzgxMjUgMjguNDY1ODIwMzEyNSAxMS45MDYwMDU4NTkzNzUgMjguNDY1ODIwMzEyNSA5Ljk1ODk4NDM3NUMyOC40NjU4MjAzMTI1IDguMDA1ODU5Mzc1IDI5LjQwNTc2MTcxODc1IDYuOTM3NzQ0MTQwNjI1IDMwLjgxNTY3MzgyODEyNSA2LjkzNzc0NDE0MDYyNUMzMi4yMjU1ODU5Mzc1IDYuOTM3NzQ0MTQwNjI1IDMzLjE2NTUyNzM0Mzc1IDcuOTk5NzU1ODU5Mzc1IDMzLjE2NTUyNzM0Mzc1IDkuOTU4OTg0Mzc1QzMzLjE2NTUyNzM0Mzc1IDEwLjk1Mzg1NzQyMTg3NSAzMi45MjEzODY3MTg3NSAxMS43MTY3OTY4NzUgMzIuNDk0MTQwNjI1IDEyLjIyMzM4ODY3MTg3NUwzMS44MzQ5NjA5Mzc1IDExLjM3NVpNMzguODQxNzk2ODc1IDE0LjU4NTQ0OTIxODc1QzM5Ljg3OTM5NDUzMTI1IDE0LjU4NTQ0OTIxODc1IDQwLjU3NTE5NTMxMjUgMTQuMDQ4MzM5ODQzNzUgNDAuOTU5NzE2Nzk2ODc1IDEzLjA4Mzk4NDM3NUw0MC45ODQxMzA4NTkzNzUgMTQuNUg0Mi43MTc1MjkyOTY4NzVWNy42NzYyNjk1MzEyNUg0MC44ODAzNzEwOTM3NVYxMS42MjUyNDQxNDA2MjVDNDAuODgwMzcxMDkzNzUgMTIuNTI4NTY0NDUzMTI1IDQwLjMzMTA1NDY4NzUgMTMuMDUzNDY2Nzk2ODc1IDM5LjU1NTkwODIwMzEyNSAxMy4wNTM0NjY3OTY4NzVDMzguNzg2ODY1MjM0Mzc1IDEzLjA1MzQ2Njc5Njg3NSAzOC4zMjI5OTgwNDY4NzUgMTIuNTQ2ODc1IDM4LjMyMjk5ODA0Njg3NSAxMS42OTg0ODYzMjgxMjVWNy42NzYyNjk1MzEyNUgzNi40OTE5NDMzNTkzNzVWMTIuMDE1ODY5MTQwNjI1QzM2LjQ5MTk0MzM1OTM3NSAxMy42MTQ5OTAyMzQzNzUgMzcuNDI1NzgxMjUgMTQuNTg1NDQ5MjE4NzUgMzguODQxNzk2ODc1IDE0LjU4NTQ0OTIxODc1Wk00NC4yNzM5MjU3ODEyNSAxNC41SDQ2LjEwNDk4MDQ2ODc1VjcuNjc2MjY5NTMxMjVINDQuMjczOTI1NzgxMjVaTTQ1LjE4OTQ1MzEyNSA2Ljc4NTE1NjI1QzQ1LjczODc2OTUzMTI1IDYuNzg1MTU2MjUgNDYuMTk2NTMzMjAzMTI1IDYuMzcwMTE3MTg3NSA0Ni4xOTY1MzMyMDMxMjUgNS44NDUyMTQ4NDM3NUM0Ni4xOTY1MzMyMDMxMjUgNS4zMjY0MTYwMTU2MjUgNDUuNzM4NzY5NTMxMjUgNC45MDUyNzM0Mzc1IDQ1LjE4OTQ1MzEyNSA0LjkwNTI3MzQzNzVDNDQuNjM0MDMzMjAzMTI1IDQuOTA1MjczNDM3NSA0NC4xODIzNzMwNDY4NzUgNS4zMjY0MTYwMTU2MjUgNDQuMTgyMzczMDQ2ODc1IDUuODQ1MjE0ODQzNzVDNDQuMTgyMzczMDQ2ODc1IDYuMzcwMTE3MTg3NSA0NC42MzQwMzMyMDMxMjUgNi43ODUxNTYyNSA0NS4xODk0NTMxMjUgNi43ODUxNTYyNVpNNTAuNzQzNjUyMzQzNzUgMTQuNjM0Mjc3MzQzNzVDNTIuMzMwNTY2NDA2MjUgMTQuNjM0Mjc3MzQzNzUgNTMuNDE2OTkyMTg3NSAxMy44OTU3NTE5NTMxMjUgNTMuNzUyNjg1NTQ2ODc1IDEyLjc2MDQ5ODA0Njg3NUw1Mi4wOTI1MjkyOTY4NzUgMTIuNDQ5MjE4NzVDNTEuODk3MjE2Nzk2ODc1IDEyLjk3NDEyMTA5Mzc1IDUxLjQxNTAzOTA2MjUgMTMuMjU0ODgyODEyNSA1MC43NzQxNjk5MjE4NzUgMTMuMjU0ODgyODEyNUM0OS44NTI1MzkwNjI1IDEzLjI1NDg4MjgxMjUgNDkuMjI5OTgwNDY4NzUgMTIuNjgxMTUyMzQzNzUgNDkuMTg3MjU1ODU5Mzc1IDExLjU2NDIwODk4NDM3NUg1My44NTY0NDUzMTI1VjExLjA1MTUxMzY3MTg3NUM1My44NTY0NDUzMTI1IDguNzE5OTcwNzAzMTI1IDUyLjQzNDMyNjE3MTg3NSA3LjU5MDgyMDMxMjUgNTAuNjUyMDk5NjA5Mzc1IDcuNTkwODIwMzEyNUM0OC42NTYyNSA3LjU5MDgyMDMxMjUgNDcuMzc0NTExNzE4NzUgOS4wMTkwNDI5Njg3NSA0Ny4zNzQ1MTE3MTg3NSAxMS4xMjQ3NTU4NTkzNzVDNDcuMzc0NTExNzE4NzUgMTMuMjc5Mjk2ODc1IDQ4LjY1NjI1IDE0LjYzNDI3NzM0Mzc1IDUwLjc0MzY1MjM0Mzc1IDE0LjYzNDI3NzM0Mzc1Wk00OS4xOTk0NjI4OTA2MjUgMTAuNDE2NzQ4MDQ2ODc1QzQ5LjI3MjcwNTA3ODEyNSA5LjU3NDQ2Mjg5MDYyNSA0OS43OTc2MDc0MjE4NzUgOC45NzAyMTQ4NDM3NSA1MC42NzA0MTAxNTYyNSA4Ljk3MDIxNDg0Mzc1QzUxLjUxODc5ODgyODEyNSA4Ljk3MDIxNDg0Mzc1IDUyLjAwMDk3NjU2MjUgOS41MjU2MzQ3NjU2MjUgNTIuMDkyNTI5Mjk2ODc1IDEwLjQxNjc0ODA0Njg3NVpNNTguNDk1MTE3MTg3NSA3LjY3NjI2OTUzMTI1SDU3LjIxOTQ4MjQyMTg3NVY2LjA1MjczNDM3NUg1NS4zODg0Mjc3MzQzNzVWNy42NzYyNjk1MzEyNUg1NC40NDg0ODYzMjgxMjVWOS4wNzM5NzQ2MDkzNzVINTUuMzg4NDI3NzM0Mzc1VjEyLjY2Mjg0MTc5Njg3NUM1NS4zODg0Mjc3MzQzNzUgMTMuOTE0MDYyNSA1Ni4xMzMwNTY2NDA2MjUgMTQuNTk3NjU2MjUgNTcuNTAwMjQ0MTQwNjI1IDE0LjU5NzY1NjI1QzU3Ljg2NjQ1NTA3ODEyNSAxNC41OTc2NTYyNSA1OC4yNzUzOTA2MjUgMTQuNTU0OTMxNjQwNjI1IDU4LjY4NDMyNjE3MTg3NSAxNC40MzI4NjEzMjgxMjVMNTguNDIxODc1IDEzLjA1OTU3MDMxMjVDNTguMjg3NTk3NjU2MjUgMTMuMDk2MTkxNDA2MjUgNTcuOTgyNDIxODc1IDEzLjEzODkxNjAxNTYyNSA1Ny44NDIwNDEwMTU2MjUgMTMuMTM4OTE2MDE1NjI1QzU3LjM5NjQ4NDM3NSAxMy4xMzg5MTYwMTU2MjUgNTcuMjE5NDgyNDIxODc1IDEyLjkzNzUgNTcuMjE5NDgyNDIxODc1IDEyLjUwNDE1MDM5MDYyNVY5LjA3Mzk3NDYwOTM3NUg1OC40OTUxMTcxODc1Wk01OS43MjgwMjczNDM3NSAxNC41SDYzLjU2NzEzODY3MTg3NUM2NS42MTc5MTk5MjE4NzUgMTQuNSA2Ni42OTIxMzg2NzE4NzUgMTMuNDMxODg0NzY1NjI1IDY2LjY5MjEzODY3MTg3NSAxMS45OTE0NTUwNzgxMjVDNjYuNjkyMTM4NjcxODc1IDEwLjY0MjU3ODEyNSA2NS43Mjc3ODMyMDMxMjUgOS44MzY5MTQwNjI1IDY0LjcwMjM5MjU3ODEyNSA5Ljc4ODA4NTkzNzVWOS42OTY1MzMyMDMxMjVDNjUuNjM2MjMwNDY4NzUgOS40ODkwMTM2NzE4NzUgNjYuMzM4MTM0NzY1NjI1IDguODIzNzMwNDY4NzUgNjYuMzM4MTM0NzY1NjI1IDcuNzQzNDA4MjAzMTI1QzY2LjMzODEzNDc2NTYyNSA2LjM4MjMyNDIxODc1IDY1LjMzMTA1NDY4NzUgNS40MDU3NjE3MTg3NSA2My4zMzUyMDUwNzgxMjUgNS40MDU3NjE3MTg3NUg1OS43MjgwMjczNDM3NVpNNjEuNTg5NTk5NjA5Mzc1IDEyLjk2ODAxNzU3ODEyNVYxMC41MDIxOTcyNjU2MjVINjMuMjQ5NzU1ODU5Mzc1QzY0LjE4MzU5Mzc1IDEwLjUwMjE5NzI2NTYyNSA2NC43NzU2MzQ3NjU2MjUgMTEuMDUxNTEzNjcxODc1IDY0Ljc3NTYzNDc2NTYyNSAxMS44MTQ0NTMxMjVDNjQuNzc1NjM0NzY1NjI1IDEyLjUwNDE1MDM5MDYyNSA2NC4yOTM0NTcwMzEyNSAxMi45NjgwMTc1NzgxMjUgNjMuMjAwOTI3NzM0Mzc1IDEyLjk2ODAxNzU3ODEyNVpNNjEuNTg5NTk5NjA5Mzc1IDkuMjI2NTYyNVY2LjkyNTUzNzEwOTM3NUg2My4wOTcxNjc5Njg3NUM2My45Njk5NzA3MDMxMjUgNi45MjU1MzcxMDkzNzUgNjQuNDUyMTQ4NDM3NSA3LjM3NzE5NzI2NTYyNSA2NC40NTIxNDg0Mzc1IDguMDQyNDgwNDY4NzVDNjQuNDUyMTQ4NDM3NSA4Ljc3NDkwMjM0Mzc1IDYzLjg2MDEwNzQyMTg3NSA5LjIyNjU2MjUgNjMuMDYwNTQ2ODc1IDkuMjI2NTYyNVpNNjcuOTA2NzM4MjgxMjUgMTYuOTE2OTkyMTg3NUM2OC4xNjkxODk0NTMxMjUgMTcuMDIwNzUxOTUzMTI1IDY4LjYyMDg0OTYwOTM3NSAxNy4xMDAwOTc2NTYyNSA2OS4xMDMwMjczNDM3NSAxNy4xMDAwOTc2NTYyNUM3MC40NzAyMTQ4NDM3NSAxNy4xMDAwOTc2NTYyNSA3MS4xOTA0Mjk2ODc1IDE2LjQxMDQwMDM5MDYyNSA3MS42MDU0Njg3NSAxNS4zMDU2NjQwNjI1TDc0LjUwNDYzODY3MTg3NSA3LjY3NjI2OTUzMTI1SDcyLjU4MjAzMTI1TDcxLjM4NTc0MjE4NzUgMTEuMjE2MzA4NTkzNzVDNzEuMTkwNDI5Njg3NSAxMS44MDIyNDYwOTM3NSA3MS4wMzE3MzgyODEyNSAxMi4zODgxODM1OTM3NSA3MC44OTEzNTc0MjE4NzUgMTIuOTk4NTM1MTU2MjVDNzAuNzYzMTgzNTkzNzUgMTIuMzk0Mjg3MTA5Mzc1IDcwLjY0MTExMzI4MTI1IDExLjgwODM0OTYwOTM3NSA3MC40NTgwMDc4MTI1IDExLjIxNjMwODU5Mzc1TDY5LjMxMDU0Njg3NSA3LjY3NjI2OTUzMTI1SDY3LjM2MzUyNTM5MDYyNUw2OS45MjcwMDE5NTMxMjUgMTQuNTE4MzEwNTQ2ODc1TDY5Ljg3ODE3MzgyODEyNSAxNC44ODQ1MjE0ODQzNzVDNjkuNzk4ODI4MTI1IDE1LjU2ODExNTIzNDM3NSA2OS4yOTIyMzYzMjgxMjUgMTUuNzkzOTQ1MzEyNSA2OC41NTM3MTA5Mzc1IDE1LjU5MjUyOTI5Njg3NUw2OC4zMjc4ODA4NTkzNzUgMTUuNTM3NTk3NjU2MjVaTTc4Ljg2ODY1MjM0Mzc1IDcuNjc2MjY5NTMxMjVINzcuNTkzMDE3NTc4MTI1VjYuMDUyNzM0Mzc1SDc1Ljc2MTk2Mjg5MDYyNVY3LjY3NjI2OTUzMTI1SDc0LjgyMjAyMTQ4NDM3NVY5LjA3Mzk3NDYwOTM3NUg3NS43NjE5NjI4OTA2MjVWMTIuNjYyODQxNzk2ODc1Qzc1Ljc2MTk2Mjg5MDYyNSAxMy45MTQwNjI1IDc2LjUwNjU5MTc5Njg3NSAxNC41OTc2NTYyNSA3Ny44NzM3NzkyOTY4NzUgMTQuNTk3NjU2MjVDNzguMjM5OTkwMjM0Mzc1IDE0LjU5NzY1NjI1IDc4LjY0ODkyNTc4MTI1IDE0LjU1NDkzMTY0MDYyNSA3OS4wNTc4NjEzMjgxMjUgMTQuNDMyODYxMzI4MTI1TDc4Ljc5NTQxMDE1NjI1IDEzLjA1OTU3MDMxMjVDNzguNjYxMTMyODEyNSAxMy4wOTYxOTE0MDYyNSA3OC4zNTU5NTcwMzEyNSAxMy4xMzg5MTYwMTU2MjUgNzguMjE1NTc2MTcxODc1IDEzLjEzODkxNjAxNTYyNUM3Ny43NzAwMTk1MzEyNSAxMy4xMzg5MTYwMTU2MjUgNzcuNTkzMDE3NTc4MTI1IDEyLjkzNzUgNzcuNTkzMDE3NTc4MTI1IDEyLjUwNDE1MDM5MDYyNVY5LjA3Mzk3NDYwOTM3NUg3OC44Njg2NTIzNDM3NVpNODMuMTQxMTEzMjgxMjUgMTQuNjM0Mjc3MzQzNzVDODQuNzI4MDI3MzQzNzUgMTQuNjM0Mjc3MzQzNzUgODUuODE0NDUzMTI1IDEzLjg5NTc1MTk1MzEyNSA4Ni4xNTAxNDY0ODQzNzUgMTIuNzYwNDk4MDQ2ODc1TDg0LjQ4OTk5MDIzNDM3NSAxMi40NDkyMTg3NUM4NC4yOTQ2Nzc3MzQzNzUgMTIuOTc0MTIxMDkzNzUgODMuODEyNSAxMy4yNTQ4ODI4MTI1IDgzLjE3MTYzMDg1OTM3NSAxMy4yNTQ4ODI4MTI1QzgyLjI1IDEzLjI1NDg4MjgxMjUgODEuNjI3NDQxNDA2MjUgMTIuNjgxMTUyMzQzNzUgODEuNTg0NzE2Nzk2ODc1IDExLjU2NDIwODk4NDM3NUg4Ni4yNTM5MDYyNVYxMS4wNTE1MTM2NzE4NzVDODYuMjUzOTA2MjUgOC43MTk5NzA3MDMxMjUgODQuODMxNzg3MTA5Mzc1IDcuNTkwODIwMzEyNSA4My4wNDk1NjA1NDY4NzUgNy41OTA4MjAzMTI1QzgxLjA1MzcxMDkzNzUgNy41OTA4MjAzMTI1IDc5Ljc3MTk3MjY1NjI1IDkuMDE5MDQyOTY4NzUgNzkuNzcxOTcyNjU2MjUgMTEuMTI0NzU1ODU5Mzc1Qzc5Ljc3MTk3MjY1NjI1IDEzLjI3OTI5Njg3NSA4MS4wNTM3MTA5Mzc1IDE0LjYzNDI3NzM0Mzc1IDgzLjE0MTExMzI4MTI1IDE0LjYzNDI3NzM0Mzc1Wk04MS41OTY5MjM4MjgxMjUgMTAuNDE2NzQ4MDQ2ODc1QzgxLjY3MDE2NjAxNTYyNSA5LjU3NDQ2Mjg5MDYyNSA4Mi4xOTUwNjgzNTkzNzUgOC45NzAyMTQ4NDM3NSA4My4wNjc4NzEwOTM3NSA4Ljk3MDIxNDg0Mzc1QzgzLjkxNjI1OTc2NTYyNSA4Ljk3MDIxNDg0Mzc1IDg0LjM5ODQzNzUgOS41MjU2MzQ3NjU2MjUgODQuNDg5OTkwMjM0Mzc1IDEwLjQxNjc0ODA0Njg3NVoiIGZpbGw9IiMzMzMzMzMiLz48cGF0aCBkPSJNOTIuODMzNDk2MDkzNzUgMTQuNUg5NC40NDQ4MjQyMTg3NUw5NS44ODUyNTM5MDYyNSA5LjExMDU5NTcwMzEyNUM5Ni4wNjIyNTU4NTkzNzUgOC40MzkyMDg5ODQzNzUgOTYuMTg0MzI2MTcxODc1IDcuNzY3ODIyMjY1NjI1IDk2LjMxODYwMzUxNTYyNSA3LjAyMzE5MzM1OTM3NUM5Ni40NTI4ODA4NTkzNzUgNy44MTA1NDY4NzUgOTYuNTkzMjYxNzE4NzUgOC41MDAyNDQxNDA2MjUgOTYuNzUxOTUzMTI1IDkuMTEwNTk1NzAzMTI1TDk4LjE5ODQ4NjMyODEyNSAxNC41SDk5LjgwMzcxMDkzNzVMMTAyLjI4MTczODI4MTI1IDUuNDA1NzYxNzE4NzVIMTAwLjgwNDY4NzVMOTkuNDkyNDMxNjQwNjI1IDEwLjYxODE2NDA2MjVDOTkuMzAzMjIyNjU2MjUgMTEuNDExNjIxMDkzNzUgOTkuMTMyMzI0MjE4NzUgMTIuMjc4MzIwMzEyNSA5OC45NzM2MzI4MTI1IDEzLjEzODkxNjAxNTYyNUM5OC44MDI3MzQzNzUgMTIuMjc4MzIwMzEyNSA5OC42MzE4MzU5Mzc1IDExLjQxMTYyMTA5Mzc1IDk4LjQyNDMxNjQwNjI1IDEwLjYxODE2NDA2MjVMOTcuMDg3NjQ2NDg0Mzc1IDUuNDA1NzYxNzE4NzVIOTUuNTYxNzY3NTc4MTI1TDk0LjIxMjg5MDYyNSAxMC42MTgxNjQwNjI1Qzk0LjAwNTM3MTA5Mzc1IDExLjQxNzcyNDYwOTM3NSA5My44MjgzNjkxNDA2MjUgMTIuMjk2NjMwODU5Mzc1IDkzLjY2MzU3NDIxODc1IDEzLjE3NTUzNzEwOTM3NUM5My41MTA5ODYzMjgxMjUgMTIuMjk2NjMwODU5Mzc1IDkzLjM0MDA4Nzg5MDYyNSAxMS40MTc3MjQ2MDkzNzUgOTMuMTQ0Nzc1MzkwNjI1IDEwLjYxODE2NDA2MjVMOTEuODMyNTE5NTMxMjUgNS40MDU3NjE3MTg3NUg5MC4zNjc2NzU3ODEyNVpNMTAzLjQ5NjMzNzg5MDYyNSAxNC41SDEwNC44MzkxMTEzMjgxMjVWMTAuMzU1NzEyODkwNjI1QzEwNC44MzkxMTEzMjgxMjUgOS40NTg0OTYwOTM3NSAxMDUuNTIyNzA1MDc4MTI1IDguODIzNzMwNDY4NzUgMTA2LjQ2MjY0NjQ4NDM3NSA4LjgyMzczMDQ2ODc1QzEwNi43NDM0MDgyMDMxMjUgOC44MjM3MzA0Njg3NSAxMDcuMDY2ODk0NTMxMjUgOC44NzI1NTg1OTM3NSAxMDcuMTY0NTUwNzgxMjUgOC44OTY5NzI2NTYyNVY3LjYxNTIzNDM3NUMxMDcuMDI0MTY5OTIxODc1IDcuNTk2OTIzODI4MTI1IDEwNi43Njc4MjIyNjU2MjUgNy41Nzg2MTMyODEyNSAxMDYuNTk2OTIzODI4MTI1IDcuNTc4NjEzMjgxMjVDMTA1Ljc5NzM2MzI4MTI1IDcuNTc4NjEzMjgxMjUgMTA1LjExOTg3MzA0Njg3NSA4LjAzMDI3MzQzNzUgMTA0Ljg2OTYyODkwNjI1IDguNzc0OTAyMzQzNzVIMTA0Ljc5NjM4NjcxODc1VjcuNjc2MjY5NTMxMjVIMTAzLjQ5NjMzNzg5MDYyNVpNMTA4LjMzMDMyMjI2NTYyNSAxNC41SDEwOS42NzMwOTU3MDMxMjVWNy42NzYyNjk1MzEyNUgxMDguMzMwMzIyMjY1NjI1Wk0xMDkuMDA3ODEyNSA2LjYzMjU2ODM1OTM3NUMxMDkuNDcxNjc5Njg3NSA2LjYzMjU2ODM1OTM3NSAxMDkuODU2MjAxMTcxODc1IDYuMjc4NTY0NDUzMTI1IDEwOS44NTYyMDExNzE4NzUgNS44MzkxMTEzMjgxMjVDMTA5Ljg1NjIwMTE3MTg3NSA1LjM5MzU1NDY4NzUgMTA5LjQ3MTY3OTY4NzUgNS4wMzk1NTA3ODEyNSAxMDkuMDA3ODEyNSA1LjAzOTU1MDc4MTI1QzEwOC41NDM5NDUzMTI1IDUuMDM5NTUwNzgxMjUgMTA4LjE1OTQyMzgyODEyNSA1LjM5MzU1NDY4NzUgMTA4LjE1OTQyMzgyODEyNSA1LjgzOTExMTMyODEyNUMxMDguMTU5NDIzODI4MTI1IDYuMjc4NTY0NDUzMTI1IDEwOC41NDM5NDUzMTI1IDYuNjMyNTY4MzU5Mzc1IDEwOS4wMDc4MTI1IDYuNjMyNTY4MzU5Mzc1Wk0xMTQuMzk3MjE2Nzk2ODc1IDcuNjc2MjY5NTMxMjVIMTEzLjAzNjEzMjgxMjVWNi4wNTI3MzQzNzVIMTExLjY5MzM1OTM3NVY3LjY3NjI2OTUzMTI1SDExMC42OTg0ODYzMjgxMjVWOC43Njg3OTg4MjgxMjVIMTExLjY5MzM1OTM3NVYxMi43NjY2MDE1NjI1QzExMS42OTMzNTkzNzUgMTMuOTI2MjY5NTMxMjUgMTEyLjQwNzQ3MDcwMzEyNSAxNC41OTE1NTI3MzQzNzUgMTEzLjY0NjQ4NDM3NSAxNC41OTE1NTI3MzQzNzVDMTEzLjk1Nzc2MzY3MTg3NSAxNC41OTE1NTI3MzQzNzUgMTE0LjI5OTU2MDU0Njg3NSAxNC41NDg4MjgxMjUgMTE0LjU4NjQyNTc4MTI1IDE0LjQ1MTE3MTg3NUwxMTQuMzQ4Mzg4NjcxODc1IDEzLjM3Njk1MzEyNUMxMTQuMTgzNTkzNzUgMTMuNDEzNTc0MjE4NzUgMTEzLjkyMTE0MjU3ODEyNSAxMy40NTAxOTUzMTI1IDExMy43ODA3NjE3MTg3NSAxMy40NTAxOTUzMTI1QzExMy4yNDk3NTU4NTkzNzUgMTMuNDUwMTk1MzEyNSAxMTMuMDM2MTMyODEyNSAxMy4yMDYwNTQ2ODc1IDExMy4wMzYxMzI4MTI1IDEyLjY1NjczODI4MTI1VjguNzY4Nzk4ODI4MTI1SDExNC4zOTcyMTY3OTY4NzVaTTExOC42NzU3ODEyNSAxNC42NDAzODA4NTkzNzVDMTIwLjEzNDUyMTQ4NDM3NSAxNC42NDAzODA4NTkzNzUgMTIxLjE3ODIyMjY1NjI1IDEzLjkyNjI2OTUzMTI1IDEyMS41MDE3MDg5ODQzNzUgMTIuODY0MjU3ODEyNUwxMjAuMjM4MjgxMjUgMTIuNTY1MTg1NTQ2ODc1QzEyMC4wMDAyNDQxNDA2MjUgMTMuMTk5OTUxMTcxODc1IDExOS40Mzg3MjA3MDMxMjUgMTMuNTI5NTQxMDE1NjI1IDExOC42ODc5ODgyODEyNSAxMy41Mjk1NDEwMTU2MjVDMTE3LjU3MTA0NDkyMTg3NSAxMy41Mjk1NDEwMTU2MjUgMTE2LjgxNDIwODk4NDM3NSAxMi44MTU0Mjk2ODc1IDExNi43NjUzODA4NTkzNzUgMTEuNDk3MDcwMzEyNUgxMjEuNjA1NDY4NzVWMTEuMDIwOTk2MDkzNzVDMTIxLjYwNTQ2ODc1IDguNTYxMjc5Mjk2ODc1IDEyMC4xMTYyMTA5Mzc1IDcuNTkwODIwMzEyNSAxMTguNTU5ODE0NDUzMTI1IDcuNTkwODIwMzEyNUMxMTYuNjQ5NDE0MDYyNSA3LjU5MDgyMDMxMjUgMTE1LjQxNjUwMzkwNjI1IDkuMDM3MzUzNTE1NjI1IDExNS40MTY1MDM5MDYyNSAxMS4xMzY5NjI4OTA2MjVDMTE1LjQxNjUwMzkwNjI1IDEzLjI1NDg4MjgxMjUgMTE2LjY2MTYyMTA5Mzc1IDE0LjY0MDM4MDg1OTM3NSAxMTguNjc1NzgxMjUgMTQuNjQwMzgwODU5Mzc1Wk0xMTYuNzcxNDg0Mzc1IDEwLjQ5NjA5Mzc1QzExNi44NDQ3MjY1NjI1IDkuNTEzNDI3NzM0Mzc1IDExNy40OTE2OTkyMTg3NSA4LjcwMTY2MDE1NjI1IDExOC41NjU5MTc5Njg3NSA4LjcwMTY2MDE1NjI1QzExOS41OTc0MTIxMDkzNzUgOC43MDE2NjAxNTYyNSAxMjAuMTc3MjQ2MDkzNzUgOS40MjE4NzUgMTIwLjI3NDkwMjM0Mzc1IDEwLjQ5NjA5Mzc1WiIgZmlsbD0iIzMzMzMzMyIvPjwvc3ZnPg==')";
+ }
++
++// QuietByte Office (2026-12-25): icon of File > Send by email (web-apps patch 0003); drawn in the theme's icon colour
++.menu__icon.btn-qb-sendmail {
++  background-image: none !important;
++  background-color: var(--icon-normal, #444) !important;
++  -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++  mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++}
+--- a/apps/spreadsheeteditor/main/app/template/FileMenu.template
++++ b/apps/spreadsheeteditor/main/app/template/FileMenu.template
+@@ -1,38 +1,39 @@
+-<div class="panel-menu" role="menubar" aria-label="<%= scope.ariaFileMenu %>">
+-    <li id="fm-btn-return" class="fm-btn" data-layout-name="toolbar-file-close"></li>
+-    <li class="devider devider-small"></li>
+-    <li id="fm-btn-create" class="fm-btn"></li>
+-    <li id="fm-btn-recent" class="fm-btn"></li>
+-    <li class="devider devider-small"></li>
+-    <li id="fm-btn-save" class="fm-btn" data-layout-name="toolbar-file-save"></li>
+-    <li id="fm-btn-edit" class="fm-btn"></li>
+-    <li id="fm-btn-download" class="fm-btn"></li>
+-    <li id="fm-btn-save-copy" class="fm-btn"></li>
+-    <li id="fm-btn-save-desktop" class="fm-btn"></li>
+-    <li id="fm-btn-export-pdf" class="fm-btn"></li>
+-    <li id="fm-btn-print-with-preview" class="fm-btn"></li>
+-    <li id="fm-btn-rename" class="fm-btn"></li>
+-    <li id="fm-btn-protect" class="fm-btn"></li>
+-    <li class="devider"></li>
+-    <li id="fm-btn-info" class="fm-btn" data-layout-name="toolbar-file-info"></li>
+-    <li id="fm-btn-history" class="fm-btn"></li>
+-    <li id="fm-btn-rights" class="fm-btn"></li>
+-    <li id="fm-btn-back" class="fm-btn"></li>
+-    <li class="devider-last"></li>
+-    <li class="devider"></li>
+-    <li id="fm-btn-settings" class="fm-btn" data-layout-name="toolbar-file-settings"></li>
+-    <li id="fm-btn-help" class="fm-btn"></li>
+-    <li id="fm-btn-suggest" class="fm-btn"></li>
+-</div>
+-<div class="panel-context">
+-    <div id="panel-saveas" class="content-box"></div>
+-    <div id="panel-savecopy" class="content-box"></div>
+-    <div id="panel-recentfiles" class="content-box"></div>
+-    <div id="panel-createnew" class="content-box"></div>
+-    <div id="panel-info" class="content-box"></div>
+-    <div id="panel-rights" class="content-box"></div>
+-    <div id="panel-settings" class="content-box"></div>
+-    <div id="panel-help" class="content-box"></div>
+-    <div id="panel-protect" class="content-box"></div>
+-    <div id="panel-print" class="content-box"></div>
++<div class="panel-menu" role="menubar" aria-label="<%= scope.ariaFileMenu %>">
++    <li id="fm-btn-return" class="fm-btn" data-layout-name="toolbar-file-close"></li>
++    <li class="devider devider-small"></li>
++    <li id="fm-btn-create" class="fm-btn"></li>
++    <li id="fm-btn-recent" class="fm-btn"></li>
++    <li class="devider devider-small"></li>
++    <li id="fm-btn-save" class="fm-btn" data-layout-name="toolbar-file-save"></li>
++    <li id="fm-btn-edit" class="fm-btn"></li>
++    <li id="fm-btn-download" class="fm-btn"></li>
++    <li id="fm-btn-save-copy" class="fm-btn"></li>
++    <li id="fm-btn-save-desktop" class="fm-btn"></li>
++    <li id="fm-btn-export-pdf" class="fm-btn"></li>
++    <li id="fm-btn-print-with-preview" class="fm-btn"></li>
++    <li id="fm-btn-qb-sendmail" class="fm-btn"></li>
++    <li id="fm-btn-rename" class="fm-btn"></li>
++    <li id="fm-btn-protect" class="fm-btn"></li>
++    <li class="devider"></li>
++    <li id="fm-btn-info" class="fm-btn" data-layout-name="toolbar-file-info"></li>
++    <li id="fm-btn-history" class="fm-btn"></li>
++    <li id="fm-btn-rights" class="fm-btn"></li>
++    <li id="fm-btn-back" class="fm-btn"></li>
++    <li class="devider-last"></li>
++    <li class="devider"></li>
++    <li id="fm-btn-settings" class="fm-btn" data-layout-name="toolbar-file-settings"></li>
++    <li id="fm-btn-help" class="fm-btn"></li>
++    <li id="fm-btn-suggest" class="fm-btn"></li>
++</div>
++<div class="panel-context">
++    <div id="panel-saveas" class="content-box"></div>
++    <div id="panel-savecopy" class="content-box"></div>
++    <div id="panel-recentfiles" class="content-box"></div>
++    <div id="panel-createnew" class="content-box"></div>
++    <div id="panel-info" class="content-box"></div>
++    <div id="panel-rights" class="content-box"></div>
++    <div id="panel-settings" class="content-box"></div>
++    <div id="panel-help" class="content-box"></div>
++    <div id="panel-protect" class="content-box"></div>
++    <div id="panel-print" class="content-box"></div>
+ </div>
+\ No newline at end of file
+--- a/apps/spreadsheeteditor/main/app/view/FileMenu.js
++++ b/apps/spreadsheeteditor/main/app/view/FileMenu.js
+@@ -166,6 +166,19 @@
+                 dataHintOffset: [2, 14]
+             });
+ 
++            // QuietByte Office (2026-12-25): Send by email - a new QuietByte Post message with this file (local files in the desktop app)
++            this.miQbSendMail = new Common.UI.MenuItem({
++                el      : $markup.elementById('#fm-btn-qb-sendmail'),
++                action  : 'qb-sendmail',
++                caption : 'Send by email',
++                canFocused: false,
++                dataHint: 1,
++                dataHintDirection: 'left-top',
++                dataHintOffset: [-2, 22],
++                dataHintTitle: 'M',
++                iconCls: 'menu__icon btn-qb-sendmail'
++            });
++
+             this.miPrintWithPreview = new Common.UI.MenuItem({
+                 el      : $markup.elementById('#fm-btn-print-with-preview'),
+                 action  : 'printpreview',
+@@ -316,6 +329,7 @@
+                 this.miSaveAs,
+                 this.miExportToPDF,
+                 this.miPrintWithPreview,
++                this.miQbSendMail,
+                 this.miRename,
+                 this.miProtect,
+                 this.miRecent,
+@@ -409,6 +423,7 @@
+             this.miSave[this.mode.showSaveButton && Common.UI.LayoutManager.isElementVisible('toolbar-file-save') ?'show':'hide']();
+             this.miEdit[!this.mode.isEdit && this.mode.canEdit && this.mode.canRequestEditRights ?'show':'hide']();
+             this.miPrintWithPreview[this.mode.canPrint?'show':'hide']();
++            this.miQbSendMail[(this.mode.isDesktopApp && this.mode.isOffline) ? 'show' : 'hide']();  // QuietByte Office (2026-12-25)
+             this.miRename[(this.mode.canRename && !this.mode.isDesktopApp) ?'show':'hide']();
+             this.miProtect[(this.mode.isSignatureSupport || this.mode.isPasswordSupport) ?'show':'hide']();
+ 
+--- a/apps/spreadsheeteditor/main/app/controller/LeftMenu.js
++++ b/apps/spreadsheeteditor/main/app/controller/LeftMenu.js
+@@ -290,6 +290,9 @@
+             case 'export-pdf':
+                 Common.NotificationCenter.trigger('export:to', this.leftMenu, Asc.c_oAscFileType.PDF);
+                 break;
++            case 'qb-sendmail':  // QuietByte Office (2026-12-25): the desktop app opens a new QuietByte Post message with this file
++                window.AscDesktopEditor && window.AscDesktopEditor.execCommand('qb:send-by-email', '');
++                break;
+             case 'print': Common.NotificationCenter.trigger('print', this.leftMenu); break;
+             case 'exit': Common.NotificationCenter.trigger('goback'); break;
+             case 'edit':
+--- a/apps/spreadsheeteditor/main/resources/less/app.less
++++ b/apps/spreadsheeteditor/main/resources/less/app.less
+@@ -1,251 +1,251 @@
+-//
+-// Common
+-// --------------------------------------------------
+-
+-// App variables
+-@import "variables.less";
+-
+-@import "../../../../common/main/resources/less/asc-mixins.less";
+-
+-// Bootstrap overwrite
+-@import "../../../../common/main/resources/less/variables.less";
+-@import "../../../../common/main/resources/less/colors-table.less";
+-@import "../../../../common/main/resources/less/colors-table-classic.less";
+-@import "../../../../common/main/resources/less/colors-table-dark.less";
+-@import "../../../../common/main/resources/less/colors-table-dark-contrast.less";
+-@import "../../../../common/main/resources/less/colors-table-gray.less";
+-@import "../../../../common/main/resources/less/colors-table-white.less";
+-@import "../../../../common/main/resources/less/colors-table-night.less";
+-//
+-// Bootstrap
+-// --------------------------------------------------
+-
+-// Core variables and mixins
+-//@import "../../../../vendor/bootstrap/less/variables.less";
+-@import "../../../../common/main/resources/mods/less/mixins";
+-
+-// Reset
+-@import "../../../../common/main/resources/mods/less/normalize";
+-//@import "print.less";
+-
+-// Core CSS
+-@import "../../../../common/main/resources/mods/less/scaffolding";
+-@import "../../../../common/main/resources/mods/less/type";
+-//@import "code.less";
+-//@import "grid.less";
+-//@import "tables.less";
+-@import "../../../../common/main/resources/mods/less/forms";
+-@import "../../../../common/main/resources/mods/less/buttons";
+-
+-// Components
+-@import "../../../../common/main/resources/mods/less/component-animations";
+-//@import "glyphicons.less";
+-@import "../../../../common/main/resources/mods/less/dropdowns";
+-@import "../../../../common/main/resources/mods/less/button-groups";
+-@import "../../../../common/main/resources/mods/less/input-groups";
+-@import "../../../../common/main/resources/mods/less/navs";
+-//@import "navbar.less";
+-//@import "breadcrumbs.less";
+-//@import "pagination.less";
+-//@import "pager.less";
+-//@import "labels.less";
+-//@import "badges.less";
+-//@import "jumbotron.less";
+-//@import "thumbnails.less";
+-//@import "alerts.less";
+-//@import "progress-bars.less";
+-//@import "media.less";
+-//@import "list-group.less";
+-//@import "panels.less";
+-//@import "wells.less";
+-//@import "close.less";
+-
+-// Components w/ JavaScript
+-//@import "modals.less";
+-@import "../../../../common/main/resources/mods/less/tooltip";
+-//@import "popovers.less";
+-//@import "carousel.less";
+-
+-// Utility classes
+-@import "../../../../common/main/resources/mods/less/utilities";
+-@import "../../../../common/main/resources/mods/less/responsive-utilities";
+-
+-//
+-// Perfect scrollbar
+-// --------------------------------------------------
+-
+-@import (inline) "../../../../../vendor/perfect-scrollbar/src/perfect-scrollbar.css";
+-
+-//
+-// Common
+-// --------------------------------------------------
+-
+-@import "../../../../common/main/resources/less/header.less";
+-@import "../../../../common/main/resources/less/buttons.less";
+-@import "../../../../common/main/resources/less/dropdown-menu.less";
+-@import "../../../../common/main/resources/less/dropdown-submenu.less";
+-@import "../../../../common/main/resources/less/separator.less";
+-@import "../../../../common/main/resources/less/input.less";
+-@import "../../../../common/main/resources/less/combobox.less";
+-@import "../../../../common/main/resources/less/window.less";
+-@import "../../../../common/main/resources/less/spinner.less";
+-@import "../../../../common/main/resources/less/loadmask.less";
+-@import "../../../../common/main/resources/less/checkbox.less";
+-@import "../../../../common/main/resources/less/radiobox.less";
+-@import "../../../../common/main/resources/less/dataview.less";
+-@import "../../../../common/main/resources/less/listview.less";
+-@import "../../../../common/main/resources/less/treeview.less";
+-@import "../../../../common/main/resources/less/colorpalette.less";
+-@import "../../../../common/main/resources/less/theme-colorpalette.less";
+-@import "../../../../common/main/resources/less/dimension-picker.less";
+-@import "../../../../common/main/resources/less/hsb-colorpicker.less";
+-@import "../../../../common/main/resources/less/table-styler.less";
+-@import "../../../../common/main/resources/less/extended-color-picker.less";
+-@import "../../../../common/main/resources/less/layout.less";
+-@import "../../../../common/main/resources/less/combo-border-size.less";
+-@import "../../../../common/main/resources/less/combo-dataview.less";
+-@import "../../../../common/main/resources/less/slider.less";
+-@import "../../../../common/main/resources/less/multislider-gradient.less";
+-@import "../../../../common/main/resources/less/advanced-settings-window.less";
+-@import "../../../../common/main/resources/less/chat.less";
+-@import "../../../../common/main/resources/less/comments.less";
+-@import "../../../../common/main/resources/less/searchdialog.less";
+-@import "../../../../common/main/resources/less/about.less";
+-@import "../../../../common/main/resources/less/tooltip.less";
+-@import "../../../../common/main/resources/less/scroller.less";
+-@import "../../../../common/main/resources/less/synchronize-tip.less";
+-@import "../../../../common/main/resources/less/tabbar.less";
+-@import "../../../../common/main/resources/less/common.less";
+-@import "../../../../common/main/resources/less/switcher.less";
+-@import "../../../../common/main/resources/less/opendialog.less";
+-@import "../../../../common/main/resources/less/plugins.less";
+-@import "../../../../common/main/resources/less/toolbar.less";
+-@import "../../../../common/main/resources/less/language-dialog.less";
+-@import "../../../../common/main/resources/less/winxp_fix.less";
+-@import "../../../../common/main/resources/less/calendar.less";
+-@import "../../../../common/main/resources/less/symboltable.less";
+-@import "../../../../common/main/resources/less/hint-manager.less";
+-@import "../../../../common/main/resources/less/history.less";
+-@import "../../../../common/main/resources/less/bigscaling.less";
+-@import "../../../../common/main/resources/less/updown-picker.less";
+-@import "../../../../common/main/resources/less/macros-dialog.less";
+-@import "../../../../common/main/resources/less/statusbar.less";
+-@import "../../../../common/main/resources/less/shortcuts-dialog.less";
+-
+-
+-// App
+-// --------------------------------------------------
+-
+-@import "layout.less";
+-@import "toolbar.less";
+-@import "statusbar.less";
+-@import "leftmenu.less";
+-@import "rightmenu.less";
+-@import "advanced-settings.less";
+-@import "celleditor.less";
+-@import "formuladialog.less";
+-@import "filterdialog.less";
+-@import "spellcheck.less";
+-
+-@import "sprites/iconssmall@1x";
+-@import "sprites/iconsbig@1x";
+-@import "sprites/iconssmall@2x";
+-@import "sprites/iconsbig@2x";
+-@import "sprites/iconssmall@1.5x";
+-@import "sprites/iconsbig@1.5x";
+-@import "sprites/iconssmall@1.25x";
+-@import "sprites/iconsbig@1.25x";
+-@import "sprites/iconssmall@1.75x";
+-@import "sprites/iconsbig@1.75x";
+-
+-@import "sprites/iconssmall@1x.mod2";
+-@import "sprites/iconsbig@1x.mod2";
+-@import "sprites/iconssmall@2x.mod2";
+-@import "sprites/iconsbig@2x.mod2";
+-@import "sprites/iconssmall@1.5x.mod2";
+-@import "sprites/iconsbig@1.5x.mod2";
+-@import "sprites/iconssmall@1.25x.mod2";
+-@import "sprites/iconsbig@1.25x.mod2";
+-@import "sprites/iconssmall@1.75x.mod2";
+-@import "sprites/iconsbig@1.75x.mod2";
+-
+-.font-size-tiny {
+-    .fontsize(9px); // 9px
+-    .fontsize(calc(@font-size-base-app - 2px)); // 9px
+-}
+-
+-.font-size-small {
+-    .fontsize(10px); // 10px
+-    .fontsize(calc(@font-size-base-app - 1px)); // 10px
+-}
+-
+-.font-size-normal {
+-    .fontsize(11px); // 11px
+-    .fontsize(@font-size-base-app); // 11px
+-}
+-
+-.font-size-medium {
+-    .fontsize(12px); // 12px
+-    .fontsize(calc(@font-size-base-app + 1px)); // 12px
+-}
+-
+-.font-size-large {
+-    .fontsize(13px); // 13px
+-    .fontsize(calc(@font-size-base-app + 2px)); // 13px
+-}
+-
+-.font-size-huge {
+-    .fontsize(14px); // 14px
+-    .fontsize(calc(@font-size-base-app + 3px)); // 14px
+-}
+-
+-.font-size-very-huge {
+-    .fontsize(16px); // 16px
+-    .fontsize(calc(@font-size-base-app + 5px)); // 16px
+-}
+-
+-// Skeleton of workbook
+-
+-.doc-placeholder {
+-    --doc-placeholder-grid-line: #d5d5d5;
+-    --doc-placeholder-grid-fill: #f1f1f1;
+-    background: @canvas-content-background;
+-    display: flex;
+-    width: 100%;
+-    height: 100%;
+-    font-size: 0;
+-    border: 1px solid #dfdfdf;
+-    white-space: nowrap;
+-
+-    //-webkit-animation: flickerAnimation 2s infinite ease-in-out;
+-    //-moz-animation: flickerAnimation 2s infinite ease-in-out;
+-    //-o-animation: flickerAnimation 2s infinite ease-in-out;
+-    //animation: flickerAnimation 2s infinite ease-in-out;
+-
+-    > .columns {
+-        width: 100%;
+-        height: 100%;
+-        display: inline-block;
+-        background: linear-gradient(90deg, var(--doc-placeholder-grid-line) 0px, rgba(0,0,0,0) 1px) 0 0,
+-                    linear-gradient(rgba(0,0,0,0) 19px, var(--doc-placeholder-grid-line) 20px) 0 0,
+-                    linear-gradient( var(--doc-placeholder-grid-fill) 0px, var(--doc-placeholder-grid-fill) 20px) 0 0 repeat-x;
+-        background-size: 80px 20px;
+-
+-        &:first-child {
+-            background: linear-gradient(var(--doc-placeholder-grid-fill) 19px, var(--doc-placeholder-grid-line) 20px) 0 0;
+-            background-size: 20px 20px;
+-            width: 25px;
+-        }
+-    }
+-    .content-theme-dark & {
+-        @canvas-content-dark-background: #3a3a3a;
+-        @canvas-content-dark-page-border: #616161;
+-        background-color: @canvas-content-dark-background;
+-        border-color: @canvas-content-dark-page-border;
+-        --doc-placeholder-grid-line: @canvas-content-dark-page-border;
+-        --doc-placeholder-grid-fill: var(--background-pane);
+-    }
+-}
++//
++// Common
++// --------------------------------------------------
++
++// App variables
++@import "variables.less";
++
++@import "../../../../common/main/resources/less/asc-mixins.less";
++
++// Bootstrap overwrite
++@import "../../../../common/main/resources/less/variables.less";
++@import "../../../../common/main/resources/less/colors-table.less";
++@import "../../../../common/main/resources/less/colors-table-classic.less";
++@import "../../../../common/main/resources/less/colors-table-dark.less";
++@import "../../../../common/main/resources/less/colors-table-dark-contrast.less";
++@import "../../../../common/main/resources/less/colors-table-gray.less";
++@import "../../../../common/main/resources/less/colors-table-white.less";
++@import "../../../../common/main/resources/less/colors-table-night.less";
++//
++// Bootstrap
++// --------------------------------------------------
++
++// Core variables and mixins
++//@import "../../../../vendor/bootstrap/less/variables.less";
++@import "../../../../common/main/resources/mods/less/mixins";
++
++// Reset
++@import "../../../../common/main/resources/mods/less/normalize";
++//@import "print.less";
++
++// Core CSS
++@import "../../../../common/main/resources/mods/less/scaffolding";
++@import "../../../../common/main/resources/mods/less/type";
++//@import "code.less";
++//@import "grid.less";
++//@import "tables.less";
++@import "../../../../common/main/resources/mods/less/forms";
++@import "../../../../common/main/resources/mods/less/buttons";
++
++// Components
++@import "../../../../common/main/resources/mods/less/component-animations";
++//@import "glyphicons.less";
++@import "../../../../common/main/resources/mods/less/dropdowns";
++@import "../../../../common/main/resources/mods/less/button-groups";
++@import "../../../../common/main/resources/mods/less/input-groups";
++@import "../../../../common/main/resources/mods/less/navs";
++//@import "navbar.less";
++//@import "breadcrumbs.less";
++//@import "pagination.less";
++//@import "pager.less";
++//@import "labels.less";
++//@import "badges.less";
++//@import "jumbotron.less";
++//@import "thumbnails.less";
++//@import "alerts.less";
++//@import "progress-bars.less";
++//@import "media.less";
++//@import "list-group.less";
++//@import "panels.less";
++//@import "wells.less";
++//@import "close.less";
++
++// Components w/ JavaScript
++//@import "modals.less";
++@import "../../../../common/main/resources/mods/less/tooltip";
++//@import "popovers.less";
++//@import "carousel.less";
++
++// Utility classes
++@import "../../../../common/main/resources/mods/less/utilities";
++@import "../../../../common/main/resources/mods/less/responsive-utilities";
++
++//
++// Perfect scrollbar
++// --------------------------------------------------
++
++@import (inline) "../../../../../vendor/perfect-scrollbar/src/perfect-scrollbar.css";
++
++//
++// Common
++// --------------------------------------------------
++
++@import "../../../../common/main/resources/less/header.less";
++@import "../../../../common/main/resources/less/buttons.less";
++@import "../../../../common/main/resources/less/dropdown-menu.less";
++@import "../../../../common/main/resources/less/dropdown-submenu.less";
++@import "../../../../common/main/resources/less/separator.less";
++@import "../../../../common/main/resources/less/input.less";
++@import "../../../../common/main/resources/less/combobox.less";
++@import "../../../../common/main/resources/less/window.less";
++@import "../../../../common/main/resources/less/spinner.less";
++@import "../../../../common/main/resources/less/loadmask.less";
++@import "../../../../common/main/resources/less/checkbox.less";
++@import "../../../../common/main/resources/less/radiobox.less";
++@import "../../../../common/main/resources/less/dataview.less";
++@import "../../../../common/main/resources/less/listview.less";
++@import "../../../../common/main/resources/less/treeview.less";
++@import "../../../../common/main/resources/less/colorpalette.less";
++@import "../../../../common/main/resources/less/theme-colorpalette.less";
++@import "../../../../common/main/resources/less/dimension-picker.less";
++@import "../../../../common/main/resources/less/hsb-colorpicker.less";
++@import "../../../../common/main/resources/less/table-styler.less";
++@import "../../../../common/main/resources/less/extended-color-picker.less";
++@import "../../../../common/main/resources/less/layout.less";
++@import "../../../../common/main/resources/less/combo-border-size.less";
++@import "../../../../common/main/resources/less/combo-dataview.less";
++@import "../../../../common/main/resources/less/slider.less";
++@import "../../../../common/main/resources/less/multislider-gradient.less";
++@import "../../../../common/main/resources/less/advanced-settings-window.less";
++@import "../../../../common/main/resources/less/chat.less";
++@import "../../../../common/main/resources/less/comments.less";
++@import "../../../../common/main/resources/less/searchdialog.less";
++@import "../../../../common/main/resources/less/about.less";
++@import "../../../../common/main/resources/less/tooltip.less";
++@import "../../../../common/main/resources/less/scroller.less";
++@import "../../../../common/main/resources/less/synchronize-tip.less";
++@import "../../../../common/main/resources/less/tabbar.less";
++@import "../../../../common/main/resources/less/common.less";
++@import "../../../../common/main/resources/less/switcher.less";
++@import "../../../../common/main/resources/less/opendialog.less";
++@import "../../../../common/main/resources/less/plugins.less";
++@import "../../../../common/main/resources/less/toolbar.less";
++@import "../../../../common/main/resources/less/language-dialog.less";
++@import "../../../../common/main/resources/less/winxp_fix.less";
++@import "../../../../common/main/resources/less/calendar.less";
++@import "../../../../common/main/resources/less/symboltable.less";
++@import "../../../../common/main/resources/less/hint-manager.less";
++@import "../../../../common/main/resources/less/history.less";
++@import "../../../../common/main/resources/less/bigscaling.less";
++@import "../../../../common/main/resources/less/updown-picker.less";
++@import "../../../../common/main/resources/less/macros-dialog.less";
++@import "../../../../common/main/resources/less/statusbar.less";
++@import "../../../../common/main/resources/less/shortcuts-dialog.less";
++
++
++// App
++// --------------------------------------------------
++
++@import "layout.less";
++@import "toolbar.less";
++@import "statusbar.less";
++@import "leftmenu.less";
++@import "rightmenu.less";
++@import "advanced-settings.less";
++@import "celleditor.less";
++@import "formuladialog.less";
++@import "filterdialog.less";
++@import "spellcheck.less";
++
++@import "sprites/iconssmall@1x";
++@import "sprites/iconsbig@1x";
++@import "sprites/iconssmall@2x";
++@import "sprites/iconsbig@2x";
++@import "sprites/iconssmall@1.5x";
++@import "sprites/iconsbig@1.5x";
++@import "sprites/iconssmall@1.25x";
++@import "sprites/iconsbig@1.25x";
++@import "sprites/iconssmall@1.75x";
++@import "sprites/iconsbig@1.75x";
++
++@import "sprites/iconssmall@1x.mod2";
++@import "sprites/iconsbig@1x.mod2";
++@import "sprites/iconssmall@2x.mod2";
++@import "sprites/iconsbig@2x.mod2";
++@import "sprites/iconssmall@1.5x.mod2";
++@import "sprites/iconsbig@1.5x.mod2";
++@import "sprites/iconssmall@1.25x.mod2";
++@import "sprites/iconsbig@1.25x.mod2";
++@import "sprites/iconssmall@1.75x.mod2";
++@import "sprites/iconsbig@1.75x.mod2";
++
++.font-size-tiny {
++    .fontsize(9px); // 9px
++    .fontsize(calc(@font-size-base-app - 2px)); // 9px
++}
++
++.font-size-small {
++    .fontsize(10px); // 10px
++    .fontsize(calc(@font-size-base-app - 1px)); // 10px
++}
++
++.font-size-normal {
++    .fontsize(11px); // 11px
++    .fontsize(@font-size-base-app); // 11px
++}
++
++.font-size-medium {
++    .fontsize(12px); // 12px
++    .fontsize(calc(@font-size-base-app + 1px)); // 12px
++}
++
++.font-size-large {
++    .fontsize(13px); // 13px
++    .fontsize(calc(@font-size-base-app + 2px)); // 13px
++}
++
++.font-size-huge {
++    .fontsize(14px); // 14px
++    .fontsize(calc(@font-size-base-app + 3px)); // 14px
++}
++
++.font-size-very-huge {
++    .fontsize(16px); // 16px
++    .fontsize(calc(@font-size-base-app + 5px)); // 16px
++}
++
++// Skeleton of workbook
++
++.doc-placeholder {
++    --doc-placeholder-grid-line: #d5d5d5;
++    --doc-placeholder-grid-fill: #f1f1f1;
++    background: @canvas-content-background;
++    display: flex;
++    width: 100%;
++    height: 100%;
++    font-size: 0;
++    border: 1px solid #dfdfdf;
++    white-space: nowrap;
++
++    //-webkit-animation: flickerAnimation 2s infinite ease-in-out;
++    //-moz-animation: flickerAnimation 2s infinite ease-in-out;
++    //-o-animation: flickerAnimation 2s infinite ease-in-out;
++    //animation: flickerAnimation 2s infinite ease-in-out;
++
++    > .columns {
++        width: 100%;
++        height: 100%;
++        display: inline-block;
++        background: linear-gradient(90deg, var(--doc-placeholder-grid-line) 0px, rgba(0,0,0,0) 1px) 0 0,
++                    linear-gradient(rgba(0,0,0,0) 19px, var(--doc-placeholder-grid-line) 20px) 0 0,
++                    linear-gradient( var(--doc-placeholder-grid-fill) 0px, var(--doc-placeholder-grid-fill) 20px) 0 0 repeat-x;
++        background-size: 80px 20px;
++
++        &:first-child {
++            background: linear-gradient(var(--doc-placeholder-grid-fill) 19px, var(--doc-placeholder-grid-line) 20px) 0 0;
++            background-size: 20px 20px;
++            width: 25px;
++        }
++    }
++    .content-theme-dark & {
++        @canvas-content-dark-background: #3a3a3a;
++        @canvas-content-dark-page-border: #616161;
++        background-color: @canvas-content-dark-background;
++        border-color: @canvas-content-dark-page-border;
++        --doc-placeholder-grid-line: @canvas-content-dark-page-border;
++        --doc-placeholder-grid-fill: var(--background-pane);
++    }
++}
+ 
+ // QuietByte Office (2026-12-24): QuietByte Ledger wordmark in the header instead of the ONLYOFFICE logo.
+ // Modified version of ONLYOFFICE by Ascensio System SIA; see MODIFICATIONS.md. The About screen keeps the credit.
+@@ -277,3 +277,11 @@
+ #qb-appmark.qb-light {
+     background-image: ~"url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMzQiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAxMzQgMjAiIGZpbGw9Im5vbmUiPjxzdmcgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJtbGxiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE4QTk1NyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBBN0E0NyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJtbGxwYXBlciIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0U5RUVGNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI21sbGJnKSIvPjxyZWN0IHg9IjEyNCIgeT0iMTQwIiB3aWR0aD0iMjY0IiBoZWlnaHQ9IjIzMiIgcng9IjE0IiBmaWxsPSJ1cmwoI21sbHBhcGVyKSIvPjxnIHN0cm9rZT0iIzExODg0RCIgc3Ryb2tlLXdpZHRoPSI4Ij48bGluZSB4MT0iMTI0IiB5MT0iMjAyIiB4Mj0iMzg4IiB5Mj0iMjAyIi8+PGxpbmUgeDE9IjEyNCIgeTE9IjI1OCIgeDI9IjM4OCIgeTI9IjI1OCIvPjxsaW5lIHgxPSIxMjQiIHkxPSIzMTYiIHgyPSIzODgiIHkyPSIzMTYiLz48bGluZSB4MT0iMjA2IiB5MT0iMTQwIiB4Mj0iMjA2IiB5Mj0iMzcyIi8+PGxpbmUgeDE9IjI5OCIgeTE9IjIwMiIgeDI9IjI5OCIgeTI9IjM3MiIvPjwvZz48L3N2Zz48cGF0aCBkPSJNMzAuODE1NjczODI4MTI1IDE0LjYyMjA3MDMxMjVDMzEuNDA3NzE0ODQzNzUgMTQuNjIyMDcwMzEyNSAzMS45NTcwMzEyNSAxNC41MTgzMTA1NDY4NzUgMzIuNDU3NTE5NTMxMjUgMTQuMzIyOTk4MDQ2ODc1TDMzLjIwODI1MTk1MzEyNSAxNS4yNTY4MzU5Mzc1SDM0Ljk0Nzc1MzkwNjI1TDMzLjYzNTQ5ODA0Njg3NSAxMy42MDI3ODMyMDMxMjVDMzQuNTE0NDA0Mjk2ODc1IDEyLjgwOTMyNjE3MTg3NSAzNS4wNTc2MTcxODc1IDExLjU3MDMxMjUgMzUuMDU3NjE3MTg3NSA5Ljk1ODk4NDM3NUMzNS4wNTc2MTcxODc1IDYuOTg2NTcyMjY1NjI1IDMzLjIyNjU2MjUgNS4yODM2OTE0MDYyNSAzMC44MTU2NzM4MjgxMjUgNS4yODM2OTE0MDYyNUMyOC40MDQ3ODUxNTYyNSA1LjI4MzY5MTQwNjI1IDI2LjU3MzczMDQ2ODc1IDYuOTg2NTcyMjY1NjI1IDI2LjU3MzczMDQ2ODc1IDkuOTU4OTg0Mzc1QzI2LjU3MzczMDQ2ODc1IDEyLjkxMzA4NTkzNzUgMjguNDA0Nzg1MTU2MjUgMTQuNjIyMDcwMzEyNSAzMC44MTU2NzM4MjgxMjUgMTQuNjIyMDcwMzEyNVpNMzAuMjQxOTQzMzU5Mzc1IDExLjM3NSAzMS40MDE2MTEzMjgxMjUgMTIuOTAwODc4OTA2MjVDMzEuMjE4NTA1ODU5Mzc1IDEyLjk0MzYwMzUxNTYyNSAzMS4wMjMxOTMzNTkzNzUgMTIuOTY4MDE3NTc4MTI1IDMwLjgxNTY3MzgyODEyNSAxMi45NjgwMTc1NzgxMjVDMjkuNDA1NzYxNzE4NzUgMTIuOTY4MDE3NTc4MTI1IDI4LjQ2NTgyMDMxMjUgMTEuOTA2MDA1ODU5Mzc1IDI4LjQ2NTgyMDMxMjUgOS45NTg5ODQzNzVDMjguNDY1ODIwMzEyNSA4LjAwNTg1OTM3NSAyOS40MDU3NjE3MTg3NSA2LjkzNzc0NDE0MDYyNSAzMC44MTU2NzM4MjgxMjUgNi45Mzc3NDQxNDA2MjVDMzIuMjI1NTg1OTM3NSA2LjkzNzc0NDE0MDYyNSAzMy4xNjU1MjczNDM3NSA3Ljk5OTc1NTg1OTM3NSAzMy4xNjU1MjczNDM3NSA5Ljk1ODk4NDM3NUMzMy4xNjU1MjczNDM3NSAxMC45NTM4NTc0MjE4NzUgMzIuOTIxMzg2NzE4NzUgMTEuNzE2Nzk2ODc1IDMyLjQ5NDE0MDYyNSAxMi4yMjMzODg2NzE4NzVMMzEuODM0OTYwOTM3NSAxMS4zNzVaTTM4Ljg0MTc5Njg3NSAxNC41ODU0NDkyMTg3NUMzOS44NzkzOTQ1MzEyNSAxNC41ODU0NDkyMTg3NSA0MC41NzUxOTUzMTI1IDE0LjA0ODMzOTg0Mzc1IDQwLjk1OTcxNjc5Njg3NSAxMy4wODM5ODQzNzVMNDAuOTg0MTMwODU5Mzc1IDE0LjVINDIuNzE3NTI5Mjk2ODc1VjcuNjc2MjY5NTMxMjVINDAuODgwMzcxMDkzNzVWMTEuNjI1MjQ0MTQwNjI1QzQwLjg4MDM3MTA5Mzc1IDEyLjUyODU2NDQ1MzEyNSA0MC4zMzEwNTQ2ODc1IDEzLjA1MzQ2Njc5Njg3NSAzOS41NTU5MDgyMDMxMjUgMTMuMDUzNDY2Nzk2ODc1QzM4Ljc4Njg2NTIzNDM3NSAxMy4wNTM0NjY3OTY4NzUgMzguMzIyOTk4MDQ2ODc1IDEyLjU0Njg3NSAzOC4zMjI5OTgwNDY4NzUgMTEuNjk4NDg2MzI4MTI1VjcuNjc2MjY5NTMxMjVIMzYuNDkxOTQzMzU5Mzc1VjEyLjAxNTg2OTE0MDYyNUMzNi40OTE5NDMzNTkzNzUgMTMuNjE0OTkwMjM0Mzc1IDM3LjQyNTc4MTI1IDE0LjU4NTQ0OTIxODc1IDM4Ljg0MTc5Njg3NSAxNC41ODU0NDkyMTg3NVpNNDQuMjczOTI1NzgxMjUgMTQuNUg0Ni4xMDQ5ODA0Njg3NVY3LjY3NjI2OTUzMTI1SDQ0LjI3MzkyNTc4MTI1Wk00NS4xODk0NTMxMjUgNi43ODUxNTYyNUM0NS43Mzg3Njk1MzEyNSA2Ljc4NTE1NjI1IDQ2LjE5NjUzMzIwMzEyNSA2LjM3MDExNzE4NzUgNDYuMTk2NTMzMjAzMTI1IDUuODQ1MjE0ODQzNzVDNDYuMTk2NTMzMjAzMTI1IDUuMzI2NDE2MDE1NjI1IDQ1LjczODc2OTUzMTI1IDQuOTA1MjczNDM3NSA0NS4xODk0NTMxMjUgNC45MDUyNzM0Mzc1QzQ0LjYzNDAzMzIwMzEyNSA0LjkwNTI3MzQzNzUgNDQuMTgyMzczMDQ2ODc1IDUuMzI2NDE2MDE1NjI1IDQ0LjE4MjM3MzA0Njg3NSA1Ljg0NTIxNDg0Mzc1QzQ0LjE4MjM3MzA0Njg3NSA2LjM3MDExNzE4NzUgNDQuNjM0MDMzMjAzMTI1IDYuNzg1MTU2MjUgNDUuMTg5NDUzMTI1IDYuNzg1MTU2MjVaTTUwLjc0MzY1MjM0Mzc1IDE0LjYzNDI3NzM0Mzc1QzUyLjMzMDU2NjQwNjI1IDE0LjYzNDI3NzM0Mzc1IDUzLjQxNjk5MjE4NzUgMTMuODk1NzUxOTUzMTI1IDUzLjc1MjY4NTU0Njg3NSAxMi43NjA0OTgwNDY4NzVMNTIuMDkyNTI5Mjk2ODc1IDEyLjQ0OTIxODc1QzUxLjg5NzIxNjc5Njg3NSAxMi45NzQxMjEwOTM3NSA1MS40MTUwMzkwNjI1IDEzLjI1NDg4MjgxMjUgNTAuNzc0MTY5OTIxODc1IDEzLjI1NDg4MjgxMjVDNDkuODUyNTM5MDYyNSAxMy4yNTQ4ODI4MTI1IDQ5LjIyOTk4MDQ2ODc1IDEyLjY4MTE1MjM0Mzc1IDQ5LjE4NzI1NTg1OTM3NSAxMS41NjQyMDg5ODQzNzVINTMuODU2NDQ1MzEyNVYxMS4wNTE1MTM2NzE4NzVDNTMuODU2NDQ1MzEyNSA4LjcxOTk3MDcwMzEyNSA1Mi40MzQzMjYxNzE4NzUgNy41OTA4MjAzMTI1IDUwLjY1MjA5OTYwOTM3NSA3LjU5MDgyMDMxMjVDNDguNjU2MjUgNy41OTA4MjAzMTI1IDQ3LjM3NDUxMTcxODc1IDkuMDE5MDQyOTY4NzUgNDcuMzc0NTExNzE4NzUgMTEuMTI0NzU1ODU5Mzc1QzQ3LjM3NDUxMTcxODc1IDEzLjI3OTI5Njg3NSA0OC42NTYyNSAxNC42MzQyNzczNDM3NSA1MC43NDM2NTIzNDM3NSAxNC42MzQyNzczNDM3NVpNNDkuMTk5NDYyODkwNjI1IDEwLjQxNjc0ODA0Njg3NUM0OS4yNzI3MDUwNzgxMjUgOS41NzQ0NjI4OTA2MjUgNDkuNzk3NjA3NDIxODc1IDguOTcwMjE0ODQzNzUgNTAuNjcwNDEwMTU2MjUgOC45NzAyMTQ4NDM3NUM1MS41MTg3OTg4MjgxMjUgOC45NzAyMTQ4NDM3NSA1Mi4wMDA5NzY1NjI1IDkuNTI1NjM0NzY1NjI1IDUyLjA5MjUyOTI5Njg3NSAxMC40MTY3NDgwNDY4NzVaTTU4LjQ5NTExNzE4NzUgNy42NzYyNjk1MzEyNUg1Ny4yMTk0ODI0MjE4NzVWNi4wNTI3MzQzNzVINTUuMzg4NDI3NzM0Mzc1VjcuNjc2MjY5NTMxMjVINTQuNDQ4NDg2MzI4MTI1VjkuMDczOTc0NjA5Mzc1SDU1LjM4ODQyNzczNDM3NVYxMi42NjI4NDE3OTY4NzVDNTUuMzg4NDI3NzM0Mzc1IDEzLjkxNDA2MjUgNTYuMTMzMDU2NjQwNjI1IDE0LjU5NzY1NjI1IDU3LjUwMDI0NDE0MDYyNSAxNC41OTc2NTYyNUM1Ny44NjY0NTUwNzgxMjUgMTQuNTk3NjU2MjUgNTguMjc1MzkwNjI1IDE0LjU1NDkzMTY0MDYyNSA1OC42ODQzMjYxNzE4NzUgMTQuNDMyODYxMzI4MTI1TDU4LjQyMTg3NSAxMy4wNTk1NzAzMTI1QzU4LjI4NzU5NzY1NjI1IDEzLjA5NjE5MTQwNjI1IDU3Ljk4MjQyMTg3NSAxMy4xMzg5MTYwMTU2MjUgNTcuODQyMDQxMDE1NjI1IDEzLjEzODkxNjAxNTYyNUM1Ny4zOTY0ODQzNzUgMTMuMTM4OTE2MDE1NjI1IDU3LjIxOTQ4MjQyMTg3NSAxMi45Mzc1IDU3LjIxOTQ4MjQyMTg3NSAxMi41MDQxNTAzOTA2MjVWOS4wNzM5NzQ2MDkzNzVINTguNDk1MTE3MTg3NVpNNTkuNzI4MDI3MzQzNzUgMTQuNUg2My41NjcxMzg2NzE4NzVDNjUuNjE3OTE5OTIxODc1IDE0LjUgNjYuNjkyMTM4NjcxODc1IDEzLjQzMTg4NDc2NTYyNSA2Ni42OTIxMzg2NzE4NzUgMTEuOTkxNDU1MDc4MTI1QzY2LjY5MjEzODY3MTg3NSAxMC42NDI1NzgxMjUgNjUuNzI3NzgzMjAzMTI1IDkuODM2OTE0MDYyNSA2NC43MDIzOTI1NzgxMjUgOS43ODgwODU5Mzc1VjkuNjk2NTMzMjAzMTI1QzY1LjYzNjIzMDQ2ODc1IDkuNDg5MDEzNjcxODc1IDY2LjMzODEzNDc2NTYyNSA4LjgyMzczMDQ2ODc1IDY2LjMzODEzNDc2NTYyNSA3Ljc0MzQwODIwMzEyNUM2Ni4zMzgxMzQ3NjU2MjUgNi4zODIzMjQyMTg3NSA2NS4zMzEwNTQ2ODc1IDUuNDA1NzYxNzE4NzUgNjMuMzM1MjA1MDc4MTI1IDUuNDA1NzYxNzE4NzVINTkuNzI4MDI3MzQzNzVaTTYxLjU4OTU5OTYwOTM3NSAxMi45NjgwMTc1NzgxMjVWMTAuNTAyMTk3MjY1NjI1SDYzLjI0OTc1NTg1OTM3NUM2NC4xODM1OTM3NSAxMC41MDIxOTcyNjU2MjUgNjQuNzc1NjM0NzY1NjI1IDExLjA1MTUxMzY3MTg3NSA2NC43NzU2MzQ3NjU2MjUgMTEuODE0NDUzMTI1QzY0Ljc3NTYzNDc2NTYyNSAxMi41MDQxNTAzOTA2MjUgNjQuMjkzNDU3MDMxMjUgMTIuOTY4MDE3NTc4MTI1IDYzLjIwMDkyNzczNDM3NSAxMi45NjgwMTc1NzgxMjVaTTYxLjU4OTU5OTYwOTM3NSA5LjIyNjU2MjVWNi45MjU1MzcxMDkzNzVINjMuMDk3MTY3OTY4NzVDNjMuOTY5OTcwNzAzMTI1IDYuOTI1NTM3MTA5Mzc1IDY0LjQ1MjE0ODQzNzUgNy4zNzcxOTcyNjU2MjUgNjQuNDUyMTQ4NDM3NSA4LjA0MjQ4MDQ2ODc1QzY0LjQ1MjE0ODQzNzUgOC43NzQ5MDIzNDM3NSA2My44NjAxMDc0MjE4NzUgOS4yMjY1NjI1IDYzLjA2MDU0Njg3NSA5LjIyNjU2MjVaTTY3LjkwNjczODI4MTI1IDE2LjkxNjk5MjE4NzVDNjguMTY5MTg5NDUzMTI1IDE3LjAyMDc1MTk1MzEyNSA2OC42MjA4NDk2MDkzNzUgMTcuMTAwMDk3NjU2MjUgNjkuMTAzMDI3MzQzNzUgMTcuMTAwMDk3NjU2MjVDNzAuNDcwMjE0ODQzNzUgMTcuMTAwMDk3NjU2MjUgNzEuMTkwNDI5Njg3NSAxNi40MTA0MDAzOTA2MjUgNzEuNjA1NDY4NzUgMTUuMzA1NjY0MDYyNUw3NC41MDQ2Mzg2NzE4NzUgNy42NzYyNjk1MzEyNUg3Mi41ODIwMzEyNUw3MS4zODU3NDIxODc1IDExLjIxNjMwODU5Mzc1QzcxLjE5MDQyOTY4NzUgMTEuODAyMjQ2MDkzNzUgNzEuMDMxNzM4MjgxMjUgMTIuMzg4MTgzNTkzNzUgNzAuODkxMzU3NDIxODc1IDEyLjk5ODUzNTE1NjI1QzcwLjc2MzE4MzU5Mzc1IDEyLjM5NDI4NzEwOTM3NSA3MC42NDExMTMyODEyNSAxMS44MDgzNDk2MDkzNzUgNzAuNDU4MDA3ODEyNSAxMS4yMTYzMDg1OTM3NUw2OS4zMTA1NDY4NzUgNy42NzYyNjk1MzEyNUg2Ny4zNjM1MjUzOTA2MjVMNjkuOTI3MDAxOTUzMTI1IDE0LjUxODMxMDU0Njg3NUw2OS44NzgxNzM4MjgxMjUgMTQuODg0NTIxNDg0Mzc1QzY5Ljc5ODgyODEyNSAxNS41NjgxMTUyMzQzNzUgNjkuMjkyMjM2MzI4MTI1IDE1Ljc5Mzk0NTMxMjUgNjguNTUzNzEwOTM3NSAxNS41OTI1MjkyOTY4NzVMNjguMzI3ODgwODU5Mzc1IDE1LjUzNzU5NzY1NjI1Wk03OC44Njg2NTIzNDM3NSA3LjY3NjI2OTUzMTI1SDc3LjU5MzAxNzU3ODEyNVY2LjA1MjczNDM3NUg3NS43NjE5NjI4OTA2MjVWNy42NzYyNjk1MzEyNUg3NC44MjIwMjE0ODQzNzVWOS4wNzM5NzQ2MDkzNzVINzUuNzYxOTYyODkwNjI1VjEyLjY2Mjg0MTc5Njg3NUM3NS43NjE5NjI4OTA2MjUgMTMuOTE0MDYyNSA3Ni41MDY1OTE3OTY4NzUgMTQuNTk3NjU2MjUgNzcuODczNzc5Mjk2ODc1IDE0LjU5NzY1NjI1Qzc4LjIzOTk5MDIzNDM3NSAxNC41OTc2NTYyNSA3OC42NDg5MjU3ODEyNSAxNC41NTQ5MzE2NDA2MjUgNzkuMDU3ODYxMzI4MTI1IDE0LjQzMjg2MTMyODEyNUw3OC43OTU0MTAxNTYyNSAxMy4wNTk1NzAzMTI1Qzc4LjY2MTEzMjgxMjUgMTMuMDk2MTkxNDA2MjUgNzguMzU1OTU3MDMxMjUgMTMuMTM4OTE2MDE1NjI1IDc4LjIxNTU3NjE3MTg3NSAxMy4xMzg5MTYwMTU2MjVDNzcuNzcwMDE5NTMxMjUgMTMuMTM4OTE2MDE1NjI1IDc3LjU5MzAxNzU3ODEyNSAxMi45Mzc1IDc3LjU5MzAxNzU3ODEyNSAxMi41MDQxNTAzOTA2MjVWOS4wNzM5NzQ2MDkzNzVINzguODY4NjUyMzQzNzVaTTgzLjE0MTExMzI4MTI1IDE0LjYzNDI3NzM0Mzc1Qzg0LjcyODAyNzM0Mzc1IDE0LjYzNDI3NzM0Mzc1IDg1LjgxNDQ1MzEyNSAxMy44OTU3NTE5NTMxMjUgODYuMTUwMTQ2NDg0Mzc1IDEyLjc2MDQ5ODA0Njg3NUw4NC40ODk5OTAyMzQzNzUgMTIuNDQ5MjE4NzVDODQuMjk0Njc3NzM0Mzc1IDEyLjk3NDEyMTA5Mzc1IDgzLjgxMjUgMTMuMjU0ODgyODEyNSA4My4xNzE2MzA4NTkzNzUgMTMuMjU0ODgyODEyNUM4Mi4yNSAxMy4yNTQ4ODI4MTI1IDgxLjYyNzQ0MTQwNjI1IDEyLjY4MTE1MjM0Mzc1IDgxLjU4NDcxNjc5Njg3NSAxMS41NjQyMDg5ODQzNzVIODYuMjUzOTA2MjVWMTEuMDUxNTEzNjcxODc1Qzg2LjI1MzkwNjI1IDguNzE5OTcwNzAzMTI1IDg0LjgzMTc4NzEwOTM3NSA3LjU5MDgyMDMxMjUgODMuMDQ5NTYwNTQ2ODc1IDcuNTkwODIwMzEyNUM4MS4wNTM3MTA5Mzc1IDcuNTkwODIwMzEyNSA3OS43NzE5NzI2NTYyNSA5LjAxOTA0Mjk2ODc1IDc5Ljc3MTk3MjY1NjI1IDExLjEyNDc1NTg1OTM3NUM3OS43NzE5NzI2NTYyNSAxMy4yNzkyOTY4NzUgODEuMDUzNzEwOTM3NSAxNC42MzQyNzczNDM3NSA4My4xNDExMTMyODEyNSAxNC42MzQyNzczNDM3NVpNODEuNTk2OTIzODI4MTI1IDEwLjQxNjc0ODA0Njg3NUM4MS42NzAxNjYwMTU2MjUgOS41NzQ0NjI4OTA2MjUgODIuMTk1MDY4MzU5Mzc1IDguOTcwMjE0ODQzNzUgODMuMDY3ODcxMDkzNzUgOC45NzAyMTQ4NDM3NUM4My45MTYyNTk3NjU2MjUgOC45NzAyMTQ4NDM3NSA4NC4zOTg0Mzc1IDkuNTI1NjM0NzY1NjI1IDg0LjQ4OTk5MDIzNDM3NSAxMC40MTY3NDgwNDY4NzVaIiBmaWxsPSIjMzMzMzMzIi8+PHBhdGggZD0iTTkxLjA2MzQ3NjU2MjUgMTQuNUg5Ni41NzQ5NTExNzE4NzVWMTMuMzAzNzEwOTM3NUg5Mi40NTUwNzgxMjVWNS40MDU3NjE3MTg3NUg5MS4wNjM0NzY1NjI1Wk0xMDAuOTY5NDgyNDIxODc1IDE0LjY0MDM4MDg1OTM3NUMxMDIuNDI4MjIyNjU2MjUgMTQuNjQwMzgwODU5Mzc1IDEwMy40NzE5MjM4MjgxMjUgMTMuOTI2MjY5NTMxMjUgMTAzLjc5NTQxMDE1NjI1IDEyLjg2NDI1NzgxMjVMMTAyLjUzMTk4MjQyMTg3NSAxMi41NjUxODU1NDY4NzVDMTAyLjI5Mzk0NTMxMjUgMTMuMTk5OTUxMTcxODc1IDEwMS43MzI0MjE4NzUgMTMuNTI5NTQxMDE1NjI1IDEwMC45ODE2ODk0NTMxMjUgMTMuNTI5NTQxMDE1NjI1Qzk5Ljg2NDc0NjA5Mzc1IDEzLjUyOTU0MTAxNTYyNSA5OS4xMDc5MTAxNTYyNSAxMi44MTU0Mjk2ODc1IDk5LjA1OTA4MjAzMTI1IDExLjQ5NzA3MDMxMjVIMTAzLjg5OTE2OTkyMTg3NVYxMS4wMjA5OTYwOTM3NUMxMDMuODk5MTY5OTIxODc1IDguNTYxMjc5Mjk2ODc1IDEwMi40MDk5MTIxMDkzNzUgNy41OTA4MjAzMTI1IDEwMC44NTM1MTU2MjUgNy41OTA4MjAzMTI1Qzk4Ljk0MzExNTIzNDM3NSA3LjU5MDgyMDMxMjUgOTcuNzEwMjA1MDc4MTI1IDkuMDM3MzUzNTE1NjI1IDk3LjcxMDIwNTA3ODEyNSAxMS4xMzY5NjI4OTA2MjVDOTcuNzEwMjA1MDc4MTI1IDEzLjI1NDg4MjgxMjUgOTguOTU1MzIyMjY1NjI1IDE0LjY0MDM4MDg1OTM3NSAxMDAuOTY5NDgyNDIxODc1IDE0LjY0MDM4MDg1OTM3NVpNOTkuMDY1MTg1NTQ2ODc1IDEwLjQ5NjA5Mzc1Qzk5LjEzODQyNzczNDM3NSA5LjUxMzQyNzczNDM3NSA5OS43ODU0MDAzOTA2MjUgOC43MDE2NjAxNTYyNSAxMDAuODU5NjE5MTQwNjI1IDguNzAxNjYwMTU2MjVDMTAxLjg5MTExMzI4MTI1IDguNzAxNjYwMTU2MjUgMTAyLjQ3MDk0NzI2NTYyNSA5LjQyMTg3NSAxMDIuNTY4NjAzNTE1NjI1IDEwLjQ5NjA5Mzc1Wk0xMDcuOTA5MTc5Njg3NSAxNC42MzQyNzczNDM3NUMxMDkuMTQyMDg5ODQzNzUgMTQuNjM0Mjc3MzQzNzUgMTA5LjYzNjQ3NDYwOTM3NSAxMy44NjUyMzQzNzUgMTA5Ljg3NDUxMTcxODc1IDEzLjQzMTg4NDc2NTYyNUgxMDkuOTg0Mzc1VjE0LjVIMTExLjI5MDUyNzM0Mzc1VjUuNDA1NzYxNzE4NzVIMTA5Ljk0Nzc1MzkwNjI1VjguNzg3MTA5Mzc1SDEwOS44NzQ1MTE3MTg3NUMxMDkuNjQyNTc4MTI1IDguMzY1OTY2Nzk2ODc1IDEwOS4xNzg3MTA5Mzc1IDcuNTkwODIwMzEyNSAxMDcuOTA5MTc5Njg3NSA3LjU5MDgyMDMxMjVDMTA2LjI2NzMzMzk4NDM3NSA3LjU5MDgyMDMxMjUgMTA1LjA1MjczNDM3NSA4Ljg4NDc2NTYyNSAxMDUuMDUyNzM0Mzc1IDExLjEwNjQ0NTMxMjVDMTA1LjA1MjczNDM3NSAxMy4zMDk4MTQ0NTMxMjUgMTA2LjI0OTAyMzQzNzUgMTQuNjM0Mjc3MzQzNzUgMTA3LjkwOTE3OTY4NzUgMTQuNjM0Mjc3MzQzNzVaTTEwOC4yMDIxNDg0Mzc1IDEzLjQ5MjkxOTkyMTg3NUMxMDcuMDM2Mzc2OTUzMTI1IDEzLjQ5MjkxOTkyMTg3NSAxMDYuNDI2MDI1MzkwNjI1IDEyLjQ0OTIxODc1IDEwNi40MjYwMjUzOTA2MjUgMTEuMDk0MjM4MjgxMjVDMTA2LjQyNjAyNTM5MDYyNSA5Ljc1MTQ2NDg0Mzc1IDEwNy4wMTgwNjY0MDYyNSA4LjczMjE3NzczNDM3NSAxMDguMjAyMTQ4NDM3NSA4LjczMjE3NzczNDM3NUMxMDkuMzU1NzEyODkwNjI1IDguNzMyMTc3NzM0Mzc1IDEwOS45NzIxNjc5Njg3NSA5LjY3ODIyMjY1NjI1IDEwOS45NzIxNjc5Njg3NSAxMS4wOTQyMzgyODEyNUMxMDkuOTcyMTY3OTY4NzUgMTIuNTE2MzU3NDIxODc1IDEwOS4zNDM1MDU4NTkzNzUgMTMuNDkyOTE5OTIxODc1IDEwOC4yMDIxNDg0Mzc1IDEzLjQ5MjkxOTkyMTg3NVpNMTE1Ljk1MzYxMzI4MTI1IDE3LjE5Nzc1MzkwNjI1QzExNy42OTkyMTg3NSAxNy4xOTc3NTM5MDYyNSAxMTkuMDM1ODg4NjcxODc1IDE2LjM5MjA4OTg0Mzc1IDExOS4wMzU4ODg2NzE4NzUgMTQuNTk3NjU2MjVWNy42NzYyNjk1MzEyNUgxMTcuNzIzNjMyODEyNVY4Ljc4NzEwOTM3NUgxMTcuNjI1OTc2NTYyNUMxMTcuMzg3OTM5NDUzMTI1IDguMzU5ODYzMjgxMjUgMTE2LjkwNTc2MTcxODc1IDcuNTkwODIwMzEyNSAxMTUuNjQ4NDM3NSA3LjU5MDgyMDMxMjVDMTE0LjAwNjU5MTc5Njg3NSA3LjU5MDgyMDMxMjUgMTEyLjc3OTc4NTE1NjI1IDguODg0NzY1NjI1IDExMi43Nzk3ODUxNTYyNSAxMS4wNjM3MjA3MDMxMjVDMTEyLjc3OTc4NTE1NjI1IDEzLjI0MjY3NTc4MTI1IDExNC4wMjQ5MDIzNDM3NSAxNC4zOTYyNDAyMzQzNzUgMTE1LjYzMDEyNjk1MzEyNSAxNC4zOTYyNDAyMzQzNzVDMTE2Ljg3NTI0NDE0MDYyNSAxNC4zOTYyNDAyMzQzNzUgMTE3LjM0NTIxNDg0Mzc1IDEzLjcwNjU0Mjk2ODc1IDExNy41ODMyNTE5NTMxMjUgMTMuMjYwOTg2MzI4MTI1SDExNy42OTkyMTg3NVYxNC41OTE1NTI3MzQzNzVDMTE3LjY5OTIxODc1IDE1LjY0MTM1NzQyMTg3NSAxMTYuOTg1MTA3NDIxODc1IDE2LjExNzQzMTY0MDYyNSAxMTUuOTQ3NTA5NzY1NjI1IDE2LjExNzQzMTY0MDYyNUMxMTQuODQ4ODc2OTUzMTI1IDE2LjExNzQzMTY0MDYyNSAxMTQuNDIxNjMwODU5Mzc1IDE1LjU3NDIxODc1IDExNC4xNzc0OTAyMzQzNzUgMTUuMTgzNTkzNzVMMTEzLjA1NDQ0MzM1OTM3NSAxNS43MTQ1OTk2MDkzNzVDMTEzLjQzODk2NDg0Mzc1IDE2LjUzODU3NDIxODc1IDExNC4zNzI4MDI3MzQzNzUgMTcuMTk3NzUzOTA2MjUgMTE1Ljk1MzYxMzI4MTI1IDE3LjE5Nzc1MzkwNjI1Wk0xMTUuOTQxNDA2MjUgMTMuMjc5Mjk2ODc1QzExNC43Njk1MzEyNSAxMy4yNzkyOTY4NzUgMTE0LjE1MzA3NjE3MTg3NSAxMi4zNzU5NzY1NjI1IDExNC4xNTMwNzYxNzE4NzUgMTEuMDQ1NDEwMTU2MjVDMTE0LjE1MzA3NjE3MTg3NSA5Ljc0NTM2MTMyODEyNSAxMTQuNzUxMjIwNzAzMTI1IDguNzMyMTc3NzM0Mzc1IDExNS45NDE0MDYyNSA4LjczMjE3NzczNDM3NUMxMTcuMDk0OTcwNzAzMTI1IDguNzMyMTc3NzM0Mzc1IDExNy43MDUzMjIyNjU2MjUgOS42NzgyMjI2NTYyNSAxMTcuNzA1MzIyMjY1NjI1IDExLjA0NTQxMDE1NjI1QzExNy43MDUzMjIyNjU2MjUgMTIuNDQzMTE1MjM0Mzc1IDExNy4wNzY2NjAxNTYyNSAxMy4yNzkyOTY4NzUgMTE1Ljk0MTQwNjI1IDEzLjI3OTI5Njg3NVpNMTIzLjc4NDQyMzgyODEyNSAxNC42NDAzODA4NTkzNzVDMTI1LjI0MzE2NDA2MjUgMTQuNjQwMzgwODU5Mzc1IDEyNi4yODY4NjUyMzQzNzUgMTMuOTI2MjY5NTMxMjUgMTI2LjYxMDM1MTU2MjUgMTIuODY0MjU3ODEyNUwxMjUuMzQ2OTIzODI4MTI1IDEyLjU2NTE4NTU0Njg3NUMxMjUuMTA4ODg2NzE4NzUgMTMuMTk5OTUxMTcxODc1IDEyNC41NDczNjMyODEyNSAxMy41Mjk1NDEwMTU2MjUgMTIzLjc5NjYzMDg1OTM3NSAxMy41Mjk1NDEwMTU2MjVDMTIyLjY3OTY4NzUgMTMuNTI5NTQxMDE1NjI1IDEyMS45MjI4NTE1NjI1IDEyLjgxNTQyOTY4NzUgMTIxLjg3NDAyMzQzNzUgMTEuNDk3MDcwMzEyNUgxMjYuNzE0MTExMzI4MTI1VjExLjAyMDk5NjA5Mzc1QzEyNi43MTQxMTEzMjgxMjUgOC41NjEyNzkyOTY4NzUgMTI1LjIyNDg1MzUxNTYyNSA3LjU5MDgyMDMxMjUgMTIzLjY2ODQ1NzAzMTI1IDcuNTkwODIwMzEyNUMxMjEuNzU4MDU2NjQwNjI1IDcuNTkwODIwMzEyNSAxMjAuNTI1MTQ2NDg0Mzc1IDkuMDM3MzUzNTE1NjI1IDEyMC41MjUxNDY0ODQzNzUgMTEuMTM2OTYyODkwNjI1QzEyMC41MjUxNDY0ODQzNzUgMTMuMjU0ODgyODEyNSAxMjEuNzcwMjYzNjcxODc1IDE0LjY0MDM4MDg1OTM3NSAxMjMuNzg0NDIzODI4MTI1IDE0LjY0MDM4MDg1OTM3NVpNMTIxLjg4MDEyNjk1MzEyNSAxMC40OTYwOTM3NUMxMjEuOTUzMzY5MTQwNjI1IDkuNTEzNDI3NzM0Mzc1IDEyMi42MDAzNDE3OTY4NzUgOC43MDE2NjAxNTYyNSAxMjMuNjc0NTYwNTQ2ODc1IDguNzAxNjYwMTU2MjVDMTI0LjcwNjA1NDY4NzUgOC43MDE2NjAxNTYyNSAxMjUuMjg1ODg4NjcxODc1IDkuNDIxODc1IDEyNS4zODM1NDQ5MjE4NzUgMTAuNDk2MDkzNzVaTTEyOC4xODUwNTg1OTM3NSAxNC41SDEyOS41Mjc4MzIwMzEyNVYxMC4zNTU3MTI4OTA2MjVDMTI5LjUyNzgzMjAzMTI1IDkuNDU4NDk2MDkzNzUgMTMwLjIxMTQyNTc4MTI1IDguODIzNzMwNDY4NzUgMTMxLjE1MTM2NzE4NzUgOC44MjM3MzA0Njg3NUMxMzEuNDMyMTI4OTA2MjUgOC44MjM3MzA0Njg3NSAxMzEuNzU1NjE1MjM0Mzc1IDguODcyNTU4NTkzNzUgMTMxLjg1MzI3MTQ4NDM3NSA4Ljg5Njk3MjY1NjI1VjcuNjE1MjM0Mzc1QzEzMS43MTI4OTA2MjUgNy41OTY5MjM4MjgxMjUgMTMxLjQ1NjU0Mjk2ODc1IDcuNTc4NjEzMjgxMjUgMTMxLjI4NTY0NDUzMTI1IDcuNTc4NjEzMjgxMjVDMTMwLjQ4NjA4Mzk4NDM3NSA3LjU3ODYxMzI4MTI1IDEyOS44MDg1OTM3NSA4LjAzMDI3MzQzNzUgMTI5LjU1ODM0OTYwOTM3NSA4Ljc3NDkwMjM0Mzc1SDEyOS40ODUxMDc0MjE4NzVWNy42NzYyNjk1MzEyNUgxMjguMTg1MDU4NTkzNzVaIiBmaWxsPSIjMzMzMzMzIi8+PC9zdmc+')";
+ }
++
++// QuietByte Office (2026-12-25): icon of File > Send by email (web-apps patch 0003); drawn in the theme's icon colour
++.menu__icon.btn-qb-sendmail {
++  background-image: none !important;
++  background-color: var(--icon-normal, #444) !important;
++  -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++  mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++}
+--- a/apps/presentationeditor/main/app/template/FileMenu.template
++++ b/apps/presentationeditor/main/app/template/FileMenu.template
+@@ -1,39 +1,40 @@
+-<div class="panel-menu" role="menubar" aria-label="<%= scope.ariaFileMenu %>">
+-    <li id="fm-btn-return" class="fm-btn" data-layout-name="toolbar-file-close"></li>
+-    <li class="devider devider-small"></li>
+-    <li id="fm-btn-create" class="fm-btn"></li>
+-    <li id="fm-btn-recent" class="fm-btn"></li>
+-    <li class="devider devider-small"></li>
+-    <li id="fm-btn-save" class="fm-btn" data-layout-name="toolbar-file-save"></li>
+-    <li id="fm-btn-edit" class="fm-btn"></li>
+-    <li id="fm-btn-download" class="fm-btn"></li>
+-    <li id="fm-btn-save-copy" class="fm-btn"></li>
+-    <li id="fm-btn-save-desktop" class="fm-btn"></li>
+-    <li id="fm-btn-export" class="fm-btn"></li>
+-    <li id="fm-btn-print" class="fm-btn"></li>
+-    <li id="fm-btn-print-with-preview" class="fm-btn"></li>
+-    <li id="fm-btn-rename" class="fm-btn"></li>
+-    <li id="fm-btn-protect" class="fm-btn"></li>
+-    <li class="devider"></li>
+-    <li id="fm-btn-info" class="fm-btn" data-layout-name="toolbar-file-info"></li>
+-    <li id="fm-btn-history" class="fm-btn"></li>
+-    <li id="fm-btn-rights" class="fm-btn"></li>
+-    <li id="fm-btn-back" class="fm-btn"></li>
+-    <li class="devider-last"></li>
+-    <li class="devider"></li>
+-    <li id="fm-btn-settings" class="fm-btn" data-layout-name="toolbar-file-settings"></li>
+-    <li id="fm-btn-help" class="fm-btn"></li>
+-    <li id="fm-btn-suggest" class="fm-btn"></li>
+-</div>
+-<div class="panel-context">
+-    <div id="panel-saveas" class="content-box"></div>
+-    <div id="panel-savecopy" class="content-box"></div>
+-    <div id="panel-recentfiles" class="content-box"></div>
+-    <div id="panel-createnew" class="content-box"></div>
+-    <div id="panel-info" class="content-box"></div>
+-    <div id="panel-rights" class="content-box"></div>
+-    <div id="panel-settings" class="content-box"></div>
+-    <div id="panel-help" class="content-box"></div>
+-    <div id="panel-protect" class="content-box"></div>
+-    <div id="panel-print" class="content-box"></div>
++<div class="panel-menu" role="menubar" aria-label="<%= scope.ariaFileMenu %>">
++    <li id="fm-btn-return" class="fm-btn" data-layout-name="toolbar-file-close"></li>
++    <li class="devider devider-small"></li>
++    <li id="fm-btn-create" class="fm-btn"></li>
++    <li id="fm-btn-recent" class="fm-btn"></li>
++    <li class="devider devider-small"></li>
++    <li id="fm-btn-save" class="fm-btn" data-layout-name="toolbar-file-save"></li>
++    <li id="fm-btn-edit" class="fm-btn"></li>
++    <li id="fm-btn-download" class="fm-btn"></li>
++    <li id="fm-btn-save-copy" class="fm-btn"></li>
++    <li id="fm-btn-save-desktop" class="fm-btn"></li>
++    <li id="fm-btn-export" class="fm-btn"></li>
++    <li id="fm-btn-print" class="fm-btn"></li>
++    <li id="fm-btn-print-with-preview" class="fm-btn"></li>
++    <li id="fm-btn-qb-sendmail" class="fm-btn"></li>
++    <li id="fm-btn-rename" class="fm-btn"></li>
++    <li id="fm-btn-protect" class="fm-btn"></li>
++    <li class="devider"></li>
++    <li id="fm-btn-info" class="fm-btn" data-layout-name="toolbar-file-info"></li>
++    <li id="fm-btn-history" class="fm-btn"></li>
++    <li id="fm-btn-rights" class="fm-btn"></li>
++    <li id="fm-btn-back" class="fm-btn"></li>
++    <li class="devider-last"></li>
++    <li class="devider"></li>
++    <li id="fm-btn-settings" class="fm-btn" data-layout-name="toolbar-file-settings"></li>
++    <li id="fm-btn-help" class="fm-btn"></li>
++    <li id="fm-btn-suggest" class="fm-btn"></li>
++</div>
++<div class="panel-context">
++    <div id="panel-saveas" class="content-box"></div>
++    <div id="panel-savecopy" class="content-box"></div>
++    <div id="panel-recentfiles" class="content-box"></div>
++    <div id="panel-createnew" class="content-box"></div>
++    <div id="panel-info" class="content-box"></div>
++    <div id="panel-rights" class="content-box"></div>
++    <div id="panel-settings" class="content-box"></div>
++    <div id="panel-help" class="content-box"></div>
++    <div id="panel-protect" class="content-box"></div>
++    <div id="panel-print" class="content-box"></div>
+ </div>
+\ No newline at end of file
+--- a/apps/presentationeditor/main/app/view/FileMenu.js
++++ b/apps/presentationeditor/main/app/view/FileMenu.js
+@@ -192,6 +192,19 @@
+                 iconCls: 'menu__icon btn-print'
+             });
+ 
++            // QuietByte Office (2026-12-25): Send by email - a new QuietByte Post message with this file (local files in the desktop app)
++            this.miQbSendMail = new Common.UI.MenuItem({
++                el      : $markup.elementById('#fm-btn-qb-sendmail'),
++                action  : 'qb-sendmail',
++                caption : 'Send by email',
++                canFocused: false,
++                dataHint: 1,
++                dataHintDirection: 'left-top',
++                dataHintOffset: [-2, 22],
++                dataHintTitle: 'M',
++                iconCls: 'menu__icon btn-qb-sendmail'
++            });
++
+             this.miPrintWithPreview = new Common.UI.MenuItem({
+                 el      : $markup.elementById('#fm-btn-print-with-preview'),
+                 action  : 'printpreview',
+@@ -347,6 +360,7 @@
+                 this.miExport,
+                 this.miPrint,
+                 this.miPrintWithPreview,
++                this.miQbSendMail,
+                 this.miRename,
+                 this.miProtect,
+                 this.miRecent,
+@@ -441,6 +455,7 @@
+             this.miEdit[!this.mode.isEdit && this.mode.canEdit && this.mode.canRequestEditRights ?'show':'hide']();
+             this.miPrint[this.mode.canPrint && !this.mode.canPreviewPrint ?'show':'hide']();
+             this.miPrintWithPreview[this.mode.canPreviewPrint?'show':'hide']();
++            this.miQbSendMail[(this.mode.isDesktopApp && this.mode.isOffline) ? 'show' : 'hide']();  // QuietByte Office (2026-12-25)
+             this.miRename[(this.mode.canRename && !this.mode.isDesktopApp) ?'show':'hide']();
+             this.miProtect[(this.mode.isSignatureSupport || this.mode.isPasswordSupport) ?'show':'hide']();
+ 
+--- a/apps/presentationeditor/main/app/controller/LeftMenu.js
++++ b/apps/presentationeditor/main/app/controller/LeftMenu.js
+@@ -245,6 +245,9 @@
+                     exportMode = (exportFormat === Asc.c_oAscAnimatedExportFormat.Mp4 || exportFormat === Asc.c_oAscAnimatedExportFormat.WebM) ? 'video' : 'animation';
+                 this.clickExportAnimated(menu, exportMode, true, exportFormat);
+                 break;
++            case 'qb-sendmail':  // QuietByte Office (2026-12-25): the desktop app opens a new QuietByte Post message with this file
++                window.AscDesktopEditor && window.AscDesktopEditor.execCommand('qb:send-by-email', '');
++                break;
+             case 'print': this.api.asc_Print(new Asc.asc_CDownloadOptions(null, Common.Utils.isChrome || Common.Utils.isOpera || Common.Utils.isGecko && Common.Utils.firefoxVersion>86)); break;
+             case 'exit': Common.NotificationCenter.trigger('goback'); break;
+             case 'edit':
+--- a/apps/presentationeditor/main/resources/less/app.less
++++ b/apps/presentationeditor/main/resources/less/app.less
+@@ -1,297 +1,297 @@
+-//
+-// Common
+-// --------------------------------------------------
+-
+-// App variables
+-@import "variables.less";
+-
+-@import "../../../../common/main/resources/less/asc-mixins.less";
+-
+-// Bootstrap overwrite
+-@import "../../../../common/main/resources/less/variables.less";
+-@import "../../../../common/main/resources/less/colors-table.less";
+-@import "../../../../common/main/resources/less/colors-table-classic.less";
+-@import "../../../../common/main/resources/less/colors-table-dark.less";
+-@import "../../../../common/main/resources/less/colors-table-dark-contrast.less";
+-@import "../../../../common/main/resources/less/colors-table-gray.less";
+-@import "../../../../common/main/resources/less/colors-table-white.less";
+-@import "../../../../common/main/resources/less/colors-table-night.less";
+-//
+-// Bootstrap
+-// --------------------------------------------------
+-
+-// Core variables and mixins
+-//@import "../../../../vendor/bootstrap/less/variables.less";
+-@import "../../../../common/main/resources/mods/less/mixins.less";
+-
+-// Reset
+-@import "../../../../common/main/resources/mods/less/normalize.less";
+-//@import "print.less";
+-
+-// Core CSS
+-@import "../../../../common/main/resources/mods/less/scaffolding.less";
+-@import "../../../../common/main/resources/mods/less/type.less";
+-//@import "code.less";
+-//@import "grid.less";
+-//@import "tables.less";
+-@import "../../../../common/main/resources/mods/less/forms.less";
+-@import "../../../../common/main/resources/mods/less/buttons.less";
+-
+-// Components
+-@import "../../../../common/main/resources/mods/less/component-animations.less";
+-//@import "glyphicons.less";
+-@import "../../../../common/main/resources/mods/less/dropdowns.less";
+-@import "../../../../common/main/resources/mods/less/button-groups.less";
+-@import "../../../../common/main/resources/mods/less/input-groups.less";
+-//@import "navs.less";
+-//@import "navbar.less";
+-//@import "breadcrumbs.less";
+-//@import "pagination.less";
+-//@import "pager.less";
+-//@import "labels.less";
+-//@import "badges.less";
+-//@import "jumbotron.less";
+-//@import "thumbnails.less";
+-//@import "alerts.less";
+-//@import "progress-bars.less";
+-//@import "media.less";
+-//@import "list-group.less";
+-//@import "panels.less";
+-//@import "wells.less";
+-//@import "close.less";
+-
+-// Components w/ JavaScript
+-//@import "modals.less";
+-@import "../../../../common/main/resources/mods/less/tooltip.less";
+-//@import "popovers.less";
+-//@import "carousel.less";
+-
+-// Utility classes
+-@import "../../../../common/main/resources/mods/less/utilities.less";
+-@import "../../../../common/main/resources/mods/less/responsive-utilities.less";
+-
+-//
+-// Perfect scrollbar
+-// --------------------------------------------------
+-
+-@import (inline) "../../../../../vendor/perfect-scrollbar/src/perfect-scrollbar.css";
+-
+-//
+-// Common
+-// --------------------------------------------------
+-
+-@import "../../../../common/main/resources/less/header.less";
+-@import "../../../../common/main/resources/less/buttons.less";
+-@import "../../../../common/main/resources/less/dropdown-menu.less";
+-@import "../../../../common/main/resources/less/dropdown-submenu.less";
+-@import "../../../../common/main/resources/less/separator.less";
+-@import "../../../../common/main/resources/less/input.less";
+-@import "../../../../common/main/resources/less/combobox.less";
+-@import "../../../../common/main/resources/less/window.less";
+-@import "../../../../common/main/resources/less/spinner.less";
+-@import "../../../../common/main/resources/less/loadmask.less";
+-@import "../../../../common/main/resources/less/checkbox.less";
+-@import "../../../../common/main/resources/less/radiobox.less";
+-@import "../../../../common/main/resources/less/dataview.less";
+-@import "../../../../common/main/resources/less/listview.less";
+-@import "../../../../common/main/resources/less/treeview.less";
+-@import "../../../../common/main/resources/less/colorpalette.less";
+-@import "../../../../common/main/resources/less/theme-colorpalette.less";
+-@import "../../../../common/main/resources/less/dimension-picker.less";
+-@import "../../../../common/main/resources/less/hsb-colorpicker.less";
+-@import "../../../../common/main/resources/less/table-styler.less";
+-@import "../../../../common/main/resources/less/extended-color-picker.less";
+-@import "../../../../common/main/resources/less/layout.less";
+-@import "../../../../common/main/resources/less/combo-border-size.less";
+-@import "../../../../common/main/resources/less/combo-dataview.less";
+-@import "../../../../common/main/resources/less/slider.less";
+-@import "../../../../common/main/resources/less/multislider-gradient.less";
+-@import "../../../../common/main/resources/less/advanced-settings-window.less";
+-@import "../../../../common/main/resources/less/chat.less";
+-@import "../../../../common/main/resources/less/comments.less";
+-@import "../../../../common/main/resources/less/searchdialog.less";
+-@import "../../../../common/main/resources/less/about.less";
+-@import "../../../../common/main/resources/less/tooltip.less";
+-@import "../../../../common/main/resources/less/scroller.less";
+-@import "../../../../common/main/resources/less/synchronize-tip.less";
+-@import "../../../../common/main/resources/less/common.less";
+-@import "../../../../common/main/resources/less/switcher.less";
+-@import "../../../../common/main/resources/less/opendialog.less";
+-@import "../../../../common/main/resources/less/plugins.less";
+-@import "../../../../common/main/resources/less/toolbar.less";
+-@import "../../../../common/main/resources/less/language-dialog.less";
+-@import "../../../../common/main/resources/less/winxp_fix.less";
+-@import "../../../../common/main/resources/less/symboltable.less";
+-@import "../../../../common/main/resources/less/history.less";
+-@import "../../../../common/main/resources/less/hint-manager.less";
+-@import "../../../../common/main/resources/less/label.less";
+-@import "../../../../common/main/resources/less/bigscaling.less";
+-@import "../../../../common/main/resources/less/updown-picker.less";
+-@import "../../../../common/main/resources/less/calendar.less";
+-@import "../../../../common/main/resources/less/macros-dialog.less";
+-@import "../../../../common/main/resources/less/statusbar.less";
+-@import "../../../../common/main/resources/less/shortcuts-dialog.less";
+-
+-// App
+-// --------------------------------------------------
+-
+-@import "layout.less";
+-@import "toolbar.less";
+-@import "statusbar.less";
+-@import "leftmenu.less";
+-@import "rightmenu.less";
+-@import "advanced-settings.less";
+-@import "document-preview.less";
+-@import "animation.less";
+-
+-@import "sprites/iconssmall@1x";
+-@import "sprites/iconsbig@1x";
+-@import "sprites/iconssmall@2x";
+-@import "sprites/iconsbig@2x";
+-@import "sprites/iconssmall@1.5x";
+-@import "sprites/iconsbig@1.5x";
+-@import "sprites/iconssmall@1.25x";
+-@import "sprites/iconsbig@1.25x";
+-@import "sprites/iconssmall@1.75x";
+-@import "sprites/iconsbig@1.75x";
+-
+-@import "sprites/iconssmall@1x.mod2";
+-@import "sprites/iconsbig@1x.mod2";
+-@import "sprites/iconssmall@2x.mod2";
+-@import "sprites/iconsbig@2x.mod2";
+-@import "sprites/iconssmall@1.5x.mod2";
+-@import "sprites/iconsbig@1.5x.mod2";
+-@import "sprites/iconssmall@1.25x.mod2";
+-@import "sprites/iconsbig@1.25x.mod2";
+-@import "sprites/iconssmall@1.75x.mod2";
+-@import "sprites/iconsbig@1.75x.mod2";
+-
+-.font-size-tiny {
+-    .fontsize(9px); // 9px
+-    .fontsize(calc(@font-size-base-app - 2px)); // 9px
+-}
+-
+-.font-size-small {
+-    .fontsize(10px); // 10px
+-    .fontsize(calc(@font-size-base-app - 1px)); // 10px
+-}
+-
+-.font-size-normal {
+-    .fontsize(11px); // 11px
+-    .fontsize(@font-size-base-app); // 11px
+-}
+-
+-.font-size-medium {
+-    .fontsize(12px); // 12px
+-    .fontsize(calc(@font-size-base-app + 1px)); // 12px
+-}
+-
+-.font-size-large {
+-    .fontsize(13px); // 13px
+-    .fontsize(calc(@font-size-base-app + 2px)); // 13px
+-}
+-
+-.font-size-huge {
+-    .fontsize(14px); // 14px
+-    .fontsize(calc(@font-size-base-app + 3px)); // 14px
+-}
+-
+-.font-size-very-huge {
+-    .fontsize(16px); // 16px
+-    .fontsize(calc(@font-size-base-app + 5px)); // 16px
+-}
+-
+-.slidenum-div {
+-    background-color: @background-normal-ie;
+-    background-color: @background-normal;
+-    color: @text-normal-ie;
+-    color: @text-normal;
+-    padding: 5px 12px;
+-    border: 1px solid rgba(0, 0, 0, 0.15);
+-    .box-shadow(0 6px 12px rgba(0, 0, 0, 0.175));
+-    border-radius: @border-radius-base;
+-}
+-
+-.btn-tpl(@top-position) {
+-    .icon {
+-        background-position: 0 @top-position;
+-
+-        &:active {
+-            background-position: -20px @top-position;
+-        }
+-    }
+-
+-    &[disabled] .icon {
+-        background-position: -40px @top-position;
+-    }
+-
+-    &.active {
+-        .icon {
+-            background-position: -20px @top-position;
+-        }
+-    }
+-}
+-
+-// Skeleton of document
+-
+-.doc-placeholder {
+-    display: flex;
+-    flex-direction: column;
+-    height: 100%;
+-    padding: 0 100px;
+-    position: absolute;
+-    top: 0;
+-    left: 0;
+-    right: 0;
+-    bottom: 0;
+-    background: @canvas-background;
+-
+-    .slide-h {
+-        display: flex;
+-        flex-direction: column;
+-        justify-content: center;
+-        flex-grow: 1;
+-        max-width: 1350px;
+-        width: 100%;
+-        margin: 0 auto;
+-    }
+-
+-    .slide-v {
+-        display: flex;
+-        position: relative;
+-        flex-direction: column;
+-        padding-bottom: 56.1333%;
+-    }
+-
+-    .slide-container {
+-        position: absolute;
+-        height: 100%;
+-        width: 100%;
+-        background: #fbfbfb;
+-        border: 1px solid #dfdfdf;
+-
+-        > .line {
+-            height: 20%;
+-            margin: 0 120px;
+-            border-radius: 6px;
+-            background: #f5f5f5;
+-
+-            //-webkit-animation: flickerAnimation 2s infinite ease-in-out;
+-            //-moz-animation: flickerAnimation 2s infinite ease-in-out;
+-            //-o-animation: flickerAnimation 2s infinite ease-in-out;
+-            //animation: flickerAnimation 2s infinite ease-in-out;
+-
+-            &:nth-child(1) {
+-                height: 30%;
+-                margin: 10% 80px 0;
+-            }
+-
+-            &.empty {
+-                background: transparent;
+-            }
+-        }
+-    }
+-}
++//
++// Common
++// --------------------------------------------------
++
++// App variables
++@import "variables.less";
++
++@import "../../../../common/main/resources/less/asc-mixins.less";
++
++// Bootstrap overwrite
++@import "../../../../common/main/resources/less/variables.less";
++@import "../../../../common/main/resources/less/colors-table.less";
++@import "../../../../common/main/resources/less/colors-table-classic.less";
++@import "../../../../common/main/resources/less/colors-table-dark.less";
++@import "../../../../common/main/resources/less/colors-table-dark-contrast.less";
++@import "../../../../common/main/resources/less/colors-table-gray.less";
++@import "../../../../common/main/resources/less/colors-table-white.less";
++@import "../../../../common/main/resources/less/colors-table-night.less";
++//
++// Bootstrap
++// --------------------------------------------------
++
++// Core variables and mixins
++//@import "../../../../vendor/bootstrap/less/variables.less";
++@import "../../../../common/main/resources/mods/less/mixins.less";
++
++// Reset
++@import "../../../../common/main/resources/mods/less/normalize.less";
++//@import "print.less";
++
++// Core CSS
++@import "../../../../common/main/resources/mods/less/scaffolding.less";
++@import "../../../../common/main/resources/mods/less/type.less";
++//@import "code.less";
++//@import "grid.less";
++//@import "tables.less";
++@import "../../../../common/main/resources/mods/less/forms.less";
++@import "../../../../common/main/resources/mods/less/buttons.less";
++
++// Components
++@import "../../../../common/main/resources/mods/less/component-animations.less";
++//@import "glyphicons.less";
++@import "../../../../common/main/resources/mods/less/dropdowns.less";
++@import "../../../../common/main/resources/mods/less/button-groups.less";
++@import "../../../../common/main/resources/mods/less/input-groups.less";
++//@import "navs.less";
++//@import "navbar.less";
++//@import "breadcrumbs.less";
++//@import "pagination.less";
++//@import "pager.less";
++//@import "labels.less";
++//@import "badges.less";
++//@import "jumbotron.less";
++//@import "thumbnails.less";
++//@import "alerts.less";
++//@import "progress-bars.less";
++//@import "media.less";
++//@import "list-group.less";
++//@import "panels.less";
++//@import "wells.less";
++//@import "close.less";
++
++// Components w/ JavaScript
++//@import "modals.less";
++@import "../../../../common/main/resources/mods/less/tooltip.less";
++//@import "popovers.less";
++//@import "carousel.less";
++
++// Utility classes
++@import "../../../../common/main/resources/mods/less/utilities.less";
++@import "../../../../common/main/resources/mods/less/responsive-utilities.less";
++
++//
++// Perfect scrollbar
++// --------------------------------------------------
++
++@import (inline) "../../../../../vendor/perfect-scrollbar/src/perfect-scrollbar.css";
++
++//
++// Common
++// --------------------------------------------------
++
++@import "../../../../common/main/resources/less/header.less";
++@import "../../../../common/main/resources/less/buttons.less";
++@import "../../../../common/main/resources/less/dropdown-menu.less";
++@import "../../../../common/main/resources/less/dropdown-submenu.less";
++@import "../../../../common/main/resources/less/separator.less";
++@import "../../../../common/main/resources/less/input.less";
++@import "../../../../common/main/resources/less/combobox.less";
++@import "../../../../common/main/resources/less/window.less";
++@import "../../../../common/main/resources/less/spinner.less";
++@import "../../../../common/main/resources/less/loadmask.less";
++@import "../../../../common/main/resources/less/checkbox.less";
++@import "../../../../common/main/resources/less/radiobox.less";
++@import "../../../../common/main/resources/less/dataview.less";
++@import "../../../../common/main/resources/less/listview.less";
++@import "../../../../common/main/resources/less/treeview.less";
++@import "../../../../common/main/resources/less/colorpalette.less";
++@import "../../../../common/main/resources/less/theme-colorpalette.less";
++@import "../../../../common/main/resources/less/dimension-picker.less";
++@import "../../../../common/main/resources/less/hsb-colorpicker.less";
++@import "../../../../common/main/resources/less/table-styler.less";
++@import "../../../../common/main/resources/less/extended-color-picker.less";
++@import "../../../../common/main/resources/less/layout.less";
++@import "../../../../common/main/resources/less/combo-border-size.less";
++@import "../../../../common/main/resources/less/combo-dataview.less";
++@import "../../../../common/main/resources/less/slider.less";
++@import "../../../../common/main/resources/less/multislider-gradient.less";
++@import "../../../../common/main/resources/less/advanced-settings-window.less";
++@import "../../../../common/main/resources/less/chat.less";
++@import "../../../../common/main/resources/less/comments.less";
++@import "../../../../common/main/resources/less/searchdialog.less";
++@import "../../../../common/main/resources/less/about.less";
++@import "../../../../common/main/resources/less/tooltip.less";
++@import "../../../../common/main/resources/less/scroller.less";
++@import "../../../../common/main/resources/less/synchronize-tip.less";
++@import "../../../../common/main/resources/less/common.less";
++@import "../../../../common/main/resources/less/switcher.less";
++@import "../../../../common/main/resources/less/opendialog.less";
++@import "../../../../common/main/resources/less/plugins.less";
++@import "../../../../common/main/resources/less/toolbar.less";
++@import "../../../../common/main/resources/less/language-dialog.less";
++@import "../../../../common/main/resources/less/winxp_fix.less";
++@import "../../../../common/main/resources/less/symboltable.less";
++@import "../../../../common/main/resources/less/history.less";
++@import "../../../../common/main/resources/less/hint-manager.less";
++@import "../../../../common/main/resources/less/label.less";
++@import "../../../../common/main/resources/less/bigscaling.less";
++@import "../../../../common/main/resources/less/updown-picker.less";
++@import "../../../../common/main/resources/less/calendar.less";
++@import "../../../../common/main/resources/less/macros-dialog.less";
++@import "../../../../common/main/resources/less/statusbar.less";
++@import "../../../../common/main/resources/less/shortcuts-dialog.less";
++
++// App
++// --------------------------------------------------
++
++@import "layout.less";
++@import "toolbar.less";
++@import "statusbar.less";
++@import "leftmenu.less";
++@import "rightmenu.less";
++@import "advanced-settings.less";
++@import "document-preview.less";
++@import "animation.less";
++
++@import "sprites/iconssmall@1x";
++@import "sprites/iconsbig@1x";
++@import "sprites/iconssmall@2x";
++@import "sprites/iconsbig@2x";
++@import "sprites/iconssmall@1.5x";
++@import "sprites/iconsbig@1.5x";
++@import "sprites/iconssmall@1.25x";
++@import "sprites/iconsbig@1.25x";
++@import "sprites/iconssmall@1.75x";
++@import "sprites/iconsbig@1.75x";
++
++@import "sprites/iconssmall@1x.mod2";
++@import "sprites/iconsbig@1x.mod2";
++@import "sprites/iconssmall@2x.mod2";
++@import "sprites/iconsbig@2x.mod2";
++@import "sprites/iconssmall@1.5x.mod2";
++@import "sprites/iconsbig@1.5x.mod2";
++@import "sprites/iconssmall@1.25x.mod2";
++@import "sprites/iconsbig@1.25x.mod2";
++@import "sprites/iconssmall@1.75x.mod2";
++@import "sprites/iconsbig@1.75x.mod2";
++
++.font-size-tiny {
++    .fontsize(9px); // 9px
++    .fontsize(calc(@font-size-base-app - 2px)); // 9px
++}
++
++.font-size-small {
++    .fontsize(10px); // 10px
++    .fontsize(calc(@font-size-base-app - 1px)); // 10px
++}
++
++.font-size-normal {
++    .fontsize(11px); // 11px
++    .fontsize(@font-size-base-app); // 11px
++}
++
++.font-size-medium {
++    .fontsize(12px); // 12px
++    .fontsize(calc(@font-size-base-app + 1px)); // 12px
++}
++
++.font-size-large {
++    .fontsize(13px); // 13px
++    .fontsize(calc(@font-size-base-app + 2px)); // 13px
++}
++
++.font-size-huge {
++    .fontsize(14px); // 14px
++    .fontsize(calc(@font-size-base-app + 3px)); // 14px
++}
++
++.font-size-very-huge {
++    .fontsize(16px); // 16px
++    .fontsize(calc(@font-size-base-app + 5px)); // 16px
++}
++
++.slidenum-div {
++    background-color: @background-normal-ie;
++    background-color: @background-normal;
++    color: @text-normal-ie;
++    color: @text-normal;
++    padding: 5px 12px;
++    border: 1px solid rgba(0, 0, 0, 0.15);
++    .box-shadow(0 6px 12px rgba(0, 0, 0, 0.175));
++    border-radius: @border-radius-base;
++}
++
++.btn-tpl(@top-position) {
++    .icon {
++        background-position: 0 @top-position;
++
++        &:active {
++            background-position: -20px @top-position;
++        }
++    }
++
++    &[disabled] .icon {
++        background-position: -40px @top-position;
++    }
++
++    &.active {
++        .icon {
++            background-position: -20px @top-position;
++        }
++    }
++}
++
++// Skeleton of document
++
++.doc-placeholder {
++    display: flex;
++    flex-direction: column;
++    height: 100%;
++    padding: 0 100px;
++    position: absolute;
++    top: 0;
++    left: 0;
++    right: 0;
++    bottom: 0;
++    background: @canvas-background;
++
++    .slide-h {
++        display: flex;
++        flex-direction: column;
++        justify-content: center;
++        flex-grow: 1;
++        max-width: 1350px;
++        width: 100%;
++        margin: 0 auto;
++    }
++
++    .slide-v {
++        display: flex;
++        position: relative;
++        flex-direction: column;
++        padding-bottom: 56.1333%;
++    }
++
++    .slide-container {
++        position: absolute;
++        height: 100%;
++        width: 100%;
++        background: #fbfbfb;
++        border: 1px solid #dfdfdf;
++
++        > .line {
++            height: 20%;
++            margin: 0 120px;
++            border-radius: 6px;
++            background: #f5f5f5;
++
++            //-webkit-animation: flickerAnimation 2s infinite ease-in-out;
++            //-moz-animation: flickerAnimation 2s infinite ease-in-out;
++            //-o-animation: flickerAnimation 2s infinite ease-in-out;
++            //animation: flickerAnimation 2s infinite ease-in-out;
++
++            &:nth-child(1) {
++                height: 30%;
++                margin: 10% 80px 0;
++            }
++
++            &.empty {
++                background: transparent;
++            }
++        }
++    }
++}
+ 
+ // QuietByte Office (2026-12-24): QuietByte Deck wordmark in the header instead of the ONLYOFFICE logo.
+ // Modified version of ONLYOFFICE by Ascensio System SIA; see MODIFICATIONS.md. The About screen keeps the credit.
+@@ -323,3 +323,11 @@
+ #qb-appmark.qb-light {
+     background-image: ~"url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjIiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAxMjIgMjAiIGZpbGw9Im5vbmUiPjxzdmcgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJtZGxiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGQUEzRCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0YwN0EyRSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJtZGxwYXBlciIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0U5RUVGNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI21kbGJnKSIvPjxyZWN0IHg9IjExMiIgeT0iMTUwIiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjIxNiIgcng9IjMwIiBmaWxsPSJ1cmwoI21kbHBhcGVyKSIvPjxyZWN0IHg9IjEzNCIgeT0iMTcyIiB3aWR0aD0iMjQ0IiBoZWlnaHQ9IjE3MiIgcng9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGMDgyMkUiIHN0cm9rZS13aWR0aD0iNiIvPjxnIGZpbGw9IiNFRTdBMkMiPjxyZWN0IHg9IjE3MCIgeT0iMjgyIiB3aWR0aD0iNDQiIGhlaWdodD0iNTIiLz48cmVjdCB4PSIyMzQiIHk9IjI0MiIgd2lkdGg9IjQ0IiBoZWlnaHQ9IjkyIi8+PHJlY3QgeD0iMjk4IiB5PSIyMDAiIHdpZHRoPSI0NCIgaGVpZ2h0PSIxMzQiLz48L2c+PC9zdmc+PHBhdGggZD0iTTMwLjgxNTY3MzgyODEyNSAxNC42MjIwNzAzMTI1QzMxLjQwNzcxNDg0Mzc1IDE0LjYyMjA3MDMxMjUgMzEuOTU3MDMxMjUgMTQuNTE4MzEwNTQ2ODc1IDMyLjQ1NzUxOTUzMTI1IDE0LjMyMjk5ODA0Njg3NUwzMy4yMDgyNTE5NTMxMjUgMTUuMjU2ODM1OTM3NUgzNC45NDc3NTM5MDYyNUwzMy42MzU0OTgwNDY4NzUgMTMuNjAyNzgzMjAzMTI1QzM0LjUxNDQwNDI5Njg3NSAxMi44MDkzMjYxNzE4NzUgMzUuMDU3NjE3MTg3NSAxMS41NzAzMTI1IDM1LjA1NzYxNzE4NzUgOS45NTg5ODQzNzVDMzUuMDU3NjE3MTg3NSA2Ljk4NjU3MjI2NTYyNSAzMy4yMjY1NjI1IDUuMjgzNjkxNDA2MjUgMzAuODE1NjczODI4MTI1IDUuMjgzNjkxNDA2MjVDMjguNDA0Nzg1MTU2MjUgNS4yODM2OTE0MDYyNSAyNi41NzM3MzA0Njg3NSA2Ljk4NjU3MjI2NTYyNSAyNi41NzM3MzA0Njg3NSA5Ljk1ODk4NDM3NUMyNi41NzM3MzA0Njg3NSAxMi45MTMwODU5Mzc1IDI4LjQwNDc4NTE1NjI1IDE0LjYyMjA3MDMxMjUgMzAuODE1NjczODI4MTI1IDE0LjYyMjA3MDMxMjVaTTMwLjI0MTk0MzM1OTM3NSAxMS4zNzUgMzEuNDAxNjExMzI4MTI1IDEyLjkwMDg3ODkwNjI1QzMxLjIxODUwNTg1OTM3NSAxMi45NDM2MDM1MTU2MjUgMzEuMDIzMTkzMzU5Mzc1IDEyLjk2ODAxNzU3ODEyNSAzMC44MTU2NzM4MjgxMjUgMTIuOTY4MDE3NTc4MTI1QzI5LjQwNTc2MTcxODc1IDEyLjk2ODAxNzU3ODEyNSAyOC40NjU4MjAzMTI1IDExLjkwNjAwNTg1OTM3NSAyOC40NjU4MjAzMTI1IDkuOTU4OTg0Mzc1QzI4LjQ2NTgyMDMxMjUgOC4wMDU4NTkzNzUgMjkuNDA1NzYxNzE4NzUgNi45Mzc3NDQxNDA2MjUgMzAuODE1NjczODI4MTI1IDYuOTM3NzQ0MTQwNjI1QzMyLjIyNTU4NTkzNzUgNi45Mzc3NDQxNDA2MjUgMzMuMTY1NTI3MzQzNzUgNy45OTk3NTU4NTkzNzUgMzMuMTY1NTI3MzQzNzUgOS45NTg5ODQzNzVDMzMuMTY1NTI3MzQzNzUgMTAuOTUzODU3NDIxODc1IDMyLjkyMTM4NjcxODc1IDExLjcxNjc5Njg3NSAzMi40OTQxNDA2MjUgMTIuMjIzMzg4NjcxODc1TDMxLjgzNDk2MDkzNzUgMTEuMzc1Wk0zOC44NDE3OTY4NzUgMTQuNTg1NDQ5MjE4NzVDMzkuODc5Mzk0NTMxMjUgMTQuNTg1NDQ5MjE4NzUgNDAuNTc1MTk1MzEyNSAxNC4wNDgzMzk4NDM3NSA0MC45NTk3MTY3OTY4NzUgMTMuMDgzOTg0Mzc1TDQwLjk4NDEzMDg1OTM3NSAxNC41SDQyLjcxNzUyOTI5Njg3NVY3LjY3NjI2OTUzMTI1SDQwLjg4MDM3MTA5Mzc1VjExLjYyNTI0NDE0MDYyNUM0MC44ODAzNzEwOTM3NSAxMi41Mjg1NjQ0NTMxMjUgNDAuMzMxMDU0Njg3NSAxMy4wNTM0NjY3OTY4NzUgMzkuNTU1OTA4MjAzMTI1IDEzLjA1MzQ2Njc5Njg3NUMzOC43ODY4NjUyMzQzNzUgMTMuMDUzNDY2Nzk2ODc1IDM4LjMyMjk5ODA0Njg3NSAxMi41NDY4NzUgMzguMzIyOTk4MDQ2ODc1IDExLjY5ODQ4NjMyODEyNVY3LjY3NjI2OTUzMTI1SDM2LjQ5MTk0MzM1OTM3NVYxMi4wMTU4NjkxNDA2MjVDMzYuNDkxOTQzMzU5Mzc1IDEzLjYxNDk5MDIzNDM3NSAzNy40MjU3ODEyNSAxNC41ODU0NDkyMTg3NSAzOC44NDE3OTY4NzUgMTQuNTg1NDQ5MjE4NzVaTTQ0LjI3MzkyNTc4MTI1IDE0LjVINDYuMTA0OTgwNDY4NzVWNy42NzYyNjk1MzEyNUg0NC4yNzM5MjU3ODEyNVpNNDUuMTg5NDUzMTI1IDYuNzg1MTU2MjVDNDUuNzM4NzY5NTMxMjUgNi43ODUxNTYyNSA0Ni4xOTY1MzMyMDMxMjUgNi4zNzAxMTcxODc1IDQ2LjE5NjUzMzIwMzEyNSA1Ljg0NTIxNDg0Mzc1QzQ2LjE5NjUzMzIwMzEyNSA1LjMyNjQxNjAxNTYyNSA0NS43Mzg3Njk1MzEyNSA0LjkwNTI3MzQzNzUgNDUuMTg5NDUzMTI1IDQuOTA1MjczNDM3NUM0NC42MzQwMzMyMDMxMjUgNC45MDUyNzM0Mzc1IDQ0LjE4MjM3MzA0Njg3NSA1LjMyNjQxNjAxNTYyNSA0NC4xODIzNzMwNDY4NzUgNS44NDUyMTQ4NDM3NUM0NC4xODIzNzMwNDY4NzUgNi4zNzAxMTcxODc1IDQ0LjYzNDAzMzIwMzEyNSA2Ljc4NTE1NjI1IDQ1LjE4OTQ1MzEyNSA2Ljc4NTE1NjI1Wk01MC43NDM2NTIzNDM3NSAxNC42MzQyNzczNDM3NUM1Mi4zMzA1NjY0MDYyNSAxNC42MzQyNzczNDM3NSA1My40MTY5OTIxODc1IDEzLjg5NTc1MTk1MzEyNSA1My43NTI2ODU1NDY4NzUgMTIuNzYwNDk4MDQ2ODc1TDUyLjA5MjUyOTI5Njg3NSAxMi40NDkyMTg3NUM1MS44OTcyMTY3OTY4NzUgMTIuOTc0MTIxMDkzNzUgNTEuNDE1MDM5MDYyNSAxMy4yNTQ4ODI4MTI1IDUwLjc3NDE2OTkyMTg3NSAxMy4yNTQ4ODI4MTI1QzQ5Ljg1MjUzOTA2MjUgMTMuMjU0ODgyODEyNSA0OS4yMjk5ODA0Njg3NSAxMi42ODExNTIzNDM3NSA0OS4xODcyNTU4NTkzNzUgMTEuNTY0MjA4OTg0Mzc1SDUzLjg1NjQ0NTMxMjVWMTEuMDUxNTEzNjcxODc1QzUzLjg1NjQ0NTMxMjUgOC43MTk5NzA3MDMxMjUgNTIuNDM0MzI2MTcxODc1IDcuNTkwODIwMzEyNSA1MC42NTIwOTk2MDkzNzUgNy41OTA4MjAzMTI1QzQ4LjY1NjI1IDcuNTkwODIwMzEyNSA0Ny4zNzQ1MTE3MTg3NSA5LjAxOTA0Mjk2ODc1IDQ3LjM3NDUxMTcxODc1IDExLjEyNDc1NTg1OTM3NUM0Ny4zNzQ1MTE3MTg3NSAxMy4yNzkyOTY4NzUgNDguNjU2MjUgMTQuNjM0Mjc3MzQzNzUgNTAuNzQzNjUyMzQzNzUgMTQuNjM0Mjc3MzQzNzVaTTQ5LjE5OTQ2Mjg5MDYyNSAxMC40MTY3NDgwNDY4NzVDNDkuMjcyNzA1MDc4MTI1IDkuNTc0NDYyODkwNjI1IDQ5Ljc5NzYwNzQyMTg3NSA4Ljk3MDIxNDg0Mzc1IDUwLjY3MDQxMDE1NjI1IDguOTcwMjE0ODQzNzVDNTEuNTE4Nzk4ODI4MTI1IDguOTcwMjE0ODQzNzUgNTIuMDAwOTc2NTYyNSA5LjUyNTYzNDc2NTYyNSA1Mi4wOTI1MjkyOTY4NzUgMTAuNDE2NzQ4MDQ2ODc1Wk01OC40OTUxMTcxODc1IDcuNjc2MjY5NTMxMjVINTcuMjE5NDgyNDIxODc1VjYuMDUyNzM0Mzc1SDU1LjM4ODQyNzczNDM3NVY3LjY3NjI2OTUzMTI1SDU0LjQ0ODQ4NjMyODEyNVY5LjA3Mzk3NDYwOTM3NUg1NS4zODg0Mjc3MzQzNzVWMTIuNjYyODQxNzk2ODc1QzU1LjM4ODQyNzczNDM3NSAxMy45MTQwNjI1IDU2LjEzMzA1NjY0MDYyNSAxNC41OTc2NTYyNSA1Ny41MDAyNDQxNDA2MjUgMTQuNTk3NjU2MjVDNTcuODY2NDU1MDc4MTI1IDE0LjU5NzY1NjI1IDU4LjI3NTM5MDYyNSAxNC41NTQ5MzE2NDA2MjUgNTguNjg0MzI2MTcxODc1IDE0LjQzMjg2MTMyODEyNUw1OC40MjE4NzUgMTMuMDU5NTcwMzEyNUM1OC4yODc1OTc2NTYyNSAxMy4wOTYxOTE0MDYyNSA1Ny45ODI0MjE4NzUgMTMuMTM4OTE2MDE1NjI1IDU3Ljg0MjA0MTAxNTYyNSAxMy4xMzg5MTYwMTU2MjVDNTcuMzk2NDg0Mzc1IDEzLjEzODkxNjAxNTYyNSA1Ny4yMTk0ODI0MjE4NzUgMTIuOTM3NSA1Ny4yMTk0ODI0MjE4NzUgMTIuNTA0MTUwMzkwNjI1VjkuMDczOTc0NjA5Mzc1SDU4LjQ5NTExNzE4NzVaTTU5LjcyODAyNzM0Mzc1IDE0LjVINjMuNTY3MTM4NjcxODc1QzY1LjYxNzkxOTkyMTg3NSAxNC41IDY2LjY5MjEzODY3MTg3NSAxMy40MzE4ODQ3NjU2MjUgNjYuNjkyMTM4NjcxODc1IDExLjk5MTQ1NTA3ODEyNUM2Ni42OTIxMzg2NzE4NzUgMTAuNjQyNTc4MTI1IDY1LjcyNzc4MzIwMzEyNSA5LjgzNjkxNDA2MjUgNjQuNzAyMzkyNTc4MTI1IDkuNzg4MDg1OTM3NVY5LjY5NjUzMzIwMzEyNUM2NS42MzYyMzA0Njg3NSA5LjQ4OTAxMzY3MTg3NSA2Ni4zMzgxMzQ3NjU2MjUgOC44MjM3MzA0Njg3NSA2Ni4zMzgxMzQ3NjU2MjUgNy43NDM0MDgyMDMxMjVDNjYuMzM4MTM0NzY1NjI1IDYuMzgyMzI0MjE4NzUgNjUuMzMxMDU0Njg3NSA1LjQwNTc2MTcxODc1IDYzLjMzNTIwNTA3ODEyNSA1LjQwNTc2MTcxODc1SDU5LjcyODAyNzM0Mzc1Wk02MS41ODk1OTk2MDkzNzUgMTIuOTY4MDE3NTc4MTI1VjEwLjUwMjE5NzI2NTYyNUg2My4yNDk3NTU4NTkzNzVDNjQuMTgzNTkzNzUgMTAuNTAyMTk3MjY1NjI1IDY0Ljc3NTYzNDc2NTYyNSAxMS4wNTE1MTM2NzE4NzUgNjQuNzc1NjM0NzY1NjI1IDExLjgxNDQ1MzEyNUM2NC43NzU2MzQ3NjU2MjUgMTIuNTA0MTUwMzkwNjI1IDY0LjI5MzQ1NzAzMTI1IDEyLjk2ODAxNzU3ODEyNSA2My4yMDA5Mjc3MzQzNzUgMTIuOTY4MDE3NTc4MTI1Wk02MS41ODk1OTk2MDkzNzUgOS4yMjY1NjI1VjYuOTI1NTM3MTA5Mzc1SDYzLjA5NzE2Nzk2ODc1QzYzLjk2OTk3MDcwMzEyNSA2LjkyNTUzNzEwOTM3NSA2NC40NTIxNDg0Mzc1IDcuMzc3MTk3MjY1NjI1IDY0LjQ1MjE0ODQzNzUgOC4wNDI0ODA0Njg3NUM2NC40NTIxNDg0Mzc1IDguNzc0OTAyMzQzNzUgNjMuODYwMTA3NDIxODc1IDkuMjI2NTYyNSA2My4wNjA1NDY4NzUgOS4yMjY1NjI1Wk02Ny45MDY3MzgyODEyNSAxNi45MTY5OTIxODc1QzY4LjE2OTE4OTQ1MzEyNSAxNy4wMjA3NTE5NTMxMjUgNjguNjIwODQ5NjA5Mzc1IDE3LjEwMDA5NzY1NjI1IDY5LjEwMzAyNzM0Mzc1IDE3LjEwMDA5NzY1NjI1QzcwLjQ3MDIxNDg0Mzc1IDE3LjEwMDA5NzY1NjI1IDcxLjE5MDQyOTY4NzUgMTYuNDEwNDAwMzkwNjI1IDcxLjYwNTQ2ODc1IDE1LjMwNTY2NDA2MjVMNzQuNTA0NjM4NjcxODc1IDcuNjc2MjY5NTMxMjVINzIuNTgyMDMxMjVMNzEuMzg1NzQyMTg3NSAxMS4yMTYzMDg1OTM3NUM3MS4xOTA0Mjk2ODc1IDExLjgwMjI0NjA5Mzc1IDcxLjAzMTczODI4MTI1IDEyLjM4ODE4MzU5Mzc1IDcwLjg5MTM1NzQyMTg3NSAxMi45OTg1MzUxNTYyNUM3MC43NjMxODM1OTM3NSAxMi4zOTQyODcxMDkzNzUgNzAuNjQxMTEzMjgxMjUgMTEuODA4MzQ5NjA5Mzc1IDcwLjQ1ODAwNzgxMjUgMTEuMjE2MzA4NTkzNzVMNjkuMzEwNTQ2ODc1IDcuNjc2MjY5NTMxMjVINjcuMzYzNTI1MzkwNjI1TDY5LjkyNzAwMTk1MzEyNSAxNC41MTgzMTA1NDY4NzVMNjkuODc4MTczODI4MTI1IDE0Ljg4NDUyMTQ4NDM3NUM2OS43OTg4MjgxMjUgMTUuNTY4MTE1MjM0Mzc1IDY5LjI5MjIzNjMyODEyNSAxNS43OTM5NDUzMTI1IDY4LjU1MzcxMDkzNzUgMTUuNTkyNTI5Mjk2ODc1TDY4LjMyNzg4MDg1OTM3NSAxNS41Mzc1OTc2NTYyNVpNNzguODY4NjUyMzQzNzUgNy42NzYyNjk1MzEyNUg3Ny41OTMwMTc1NzgxMjVWNi4wNTI3MzQzNzVINzUuNzYxOTYyODkwNjI1VjcuNjc2MjY5NTMxMjVINzQuODIyMDIxNDg0Mzc1VjkuMDczOTc0NjA5Mzc1SDc1Ljc2MTk2Mjg5MDYyNVYxMi42NjI4NDE3OTY4NzVDNzUuNzYxOTYyODkwNjI1IDEzLjkxNDA2MjUgNzYuNTA2NTkxNzk2ODc1IDE0LjU5NzY1NjI1IDc3Ljg3Mzc3OTI5Njg3NSAxNC41OTc2NTYyNUM3OC4yMzk5OTAyMzQzNzUgMTQuNTk3NjU2MjUgNzguNjQ4OTI1NzgxMjUgMTQuNTU0OTMxNjQwNjI1IDc5LjA1Nzg2MTMyODEyNSAxNC40MzI4NjEzMjgxMjVMNzguNzk1NDEwMTU2MjUgMTMuMDU5NTcwMzEyNUM3OC42NjExMzI4MTI1IDEzLjA5NjE5MTQwNjI1IDc4LjM1NTk1NzAzMTI1IDEzLjEzODkxNjAxNTYyNSA3OC4yMTU1NzYxNzE4NzUgMTMuMTM4OTE2MDE1NjI1Qzc3Ljc3MDAxOTUzMTI1IDEzLjEzODkxNjAxNTYyNSA3Ny41OTMwMTc1NzgxMjUgMTIuOTM3NSA3Ny41OTMwMTc1NzgxMjUgMTIuNTA0MTUwMzkwNjI1VjkuMDczOTc0NjA5Mzc1SDc4Ljg2ODY1MjM0Mzc1Wk04My4xNDExMTMyODEyNSAxNC42MzQyNzczNDM3NUM4NC43MjgwMjczNDM3NSAxNC42MzQyNzczNDM3NSA4NS44MTQ0NTMxMjUgMTMuODk1NzUxOTUzMTI1IDg2LjE1MDE0NjQ4NDM3NSAxMi43NjA0OTgwNDY4NzVMODQuNDg5OTkwMjM0Mzc1IDEyLjQ0OTIxODc1Qzg0LjI5NDY3NzczNDM3NSAxMi45NzQxMjEwOTM3NSA4My44MTI1IDEzLjI1NDg4MjgxMjUgODMuMTcxNjMwODU5Mzc1IDEzLjI1NDg4MjgxMjVDODIuMjUgMTMuMjU0ODgyODEyNSA4MS42Mjc0NDE0MDYyNSAxMi42ODExNTIzNDM3NSA4MS41ODQ3MTY3OTY4NzUgMTEuNTY0MjA4OTg0Mzc1SDg2LjI1MzkwNjI1VjExLjA1MTUxMzY3MTg3NUM4Ni4yNTM5MDYyNSA4LjcxOTk3MDcwMzEyNSA4NC44MzE3ODcxMDkzNzUgNy41OTA4MjAzMTI1IDgzLjA0OTU2MDU0Njg3NSA3LjU5MDgyMDMxMjVDODEuMDUzNzEwOTM3NSA3LjU5MDgyMDMxMjUgNzkuNzcxOTcyNjU2MjUgOS4wMTkwNDI5Njg3NSA3OS43NzE5NzI2NTYyNSAxMS4xMjQ3NTU4NTkzNzVDNzkuNzcxOTcyNjU2MjUgMTMuMjc5Mjk2ODc1IDgxLjA1MzcxMDkzNzUgMTQuNjM0Mjc3MzQzNzUgODMuMTQxMTEzMjgxMjUgMTQuNjM0Mjc3MzQzNzVaTTgxLjU5NjkyMzgyODEyNSAxMC40MTY3NDgwNDY4NzVDODEuNjcwMTY2MDE1NjI1IDkuNTc0NDYyODkwNjI1IDgyLjE5NTA2ODM1OTM3NSA4Ljk3MDIxNDg0Mzc1IDgzLjA2Nzg3MTA5Mzc1IDguOTcwMjE0ODQzNzVDODMuOTE2MjU5NzY1NjI1IDguOTcwMjE0ODQzNzUgODQuMzk4NDM3NSA5LjUyNTYzNDc2NTYyNSA4NC40ODk5OTAyMzQzNzUgMTAuNDE2NzQ4MDQ2ODc1WiIgZmlsbD0iIzMzMzMzMyIvPjxwYXRoIGQ9Ik05NC4wMjM2ODE2NDA2MjUgMTQuNUM5Ni43ODg1NzQyMTg3NSAxNC41IDk4LjM5Mzc5ODgyODEyNSAxMi43ODQ5MTIxMDkzNzUgOTguMzkzNzk4ODI4MTI1IDkuOTQwNjczODI4MTI1Qzk4LjM5Mzc5ODgyODEyNSA3LjExNDc0NjA5Mzc1IDk2Ljc4ODU3NDIxODc1IDUuNDA1NzYxNzE4NzUgOTQuMTA5MTMwODU5Mzc1IDUuNDA1NzYxNzE4NzVIOTEuMDYzNDc2NTYyNVYxNC41Wk05Mi40NTUwNzgxMjUgMTMuMjc5Mjk2ODc1VjYuNjI2NDY0ODQzNzVIOTQuMDE3NTc4MTI1Qzk2LjAwMTIyMDcwMzEyNSA2LjYyNjQ2NDg0Mzc1IDk3LjAyNjYxMTMyODEyNSA3LjgwNDQ0MzM1OTM3NSA5Ny4wMjY2MTEzMjgxMjUgOS45NDA2NzM4MjgxMjVDOTcuMDI2NjExMzI4MTI1IDEyLjA5NTIxNDg0Mzc1IDk2LjAwMTIyMDcwMzEyNSAxMy4yNzkyOTY4NzUgOTMuOTQ0MzM1OTM3NSAxMy4yNzkyOTY4NzVaTTEwMi45MjI2MDc0MjE4NzUgMTQuNjQwMzgwODU5Mzc1QzEwNC4zODEzNDc2NTYyNSAxNC42NDAzODA4NTkzNzUgMTA1LjQyNTA0ODgyODEyNSAxMy45MjYyNjk1MzEyNSAxMDUuNzQ4NTM1MTU2MjUgMTIuODY0MjU3ODEyNUwxMDQuNDg1MTA3NDIxODc1IDEyLjU2NTE4NTU0Njg3NUMxMDQuMjQ3MDcwMzEyNSAxMy4xOTk5NTExNzE4NzUgMTAzLjY4NTU0Njg3NSAxMy41Mjk1NDEwMTU2MjUgMTAyLjkzNDgxNDQ1MzEyNSAxMy41Mjk1NDEwMTU2MjVDMTAxLjgxNzg3MTA5Mzc1IDEzLjUyOTU0MTAxNTYyNSAxMDEuMDYxMDM1MTU2MjUgMTIuODE1NDI5Njg3NSAxMDEuMDEyMjA3MDMxMjUgMTEuNDk3MDcwMzEyNUgxMDUuODUyMjk0OTIxODc1VjExLjAyMDk5NjA5Mzc1QzEwNS44NTIyOTQ5MjE4NzUgOC41NjEyNzkyOTY4NzUgMTA0LjM2MzAzNzEwOTM3NSA3LjU5MDgyMDMxMjUgMTAyLjgwNjY0MDYyNSA3LjU5MDgyMDMxMjVDMTAwLjg5NjI0MDIzNDM3NSA3LjU5MDgyMDMxMjUgOTkuNjYzMzMwMDc4MTI1IDkuMDM3MzUzNTE1NjI1IDk5LjY2MzMzMDA3ODEyNSAxMS4xMzY5NjI4OTA2MjVDOTkuNjYzMzMwMDc4MTI1IDEzLjI1NDg4MjgxMjUgMTAwLjkwODQ0NzI2NTYyNSAxNC42NDAzODA4NTkzNzUgMTAyLjkyMjYwNzQyMTg3NSAxNC42NDAzODA4NTkzNzVaTTEwMS4wMTgzMTA1NDY4NzUgMTAuNDk2MDkzNzVDMTAxLjA5MTU1MjczNDM3NSA5LjUxMzQyNzczNDM3NSAxMDEuNzM4NTI1MzkwNjI1IDguNzAxNjYwMTU2MjUgMTAyLjgxMjc0NDE0MDYyNSA4LjcwMTY2MDE1NjI1QzEwMy44NDQyMzgyODEyNSA4LjcwMTY2MDE1NjI1IDEwNC40MjQwNzIyNjU2MjUgOS40MjE4NzUgMTA0LjUyMTcyODUxNTYyNSAxMC40OTYwOTM3NVpNMTEwLjE5MTg5NDUzMTI1IDE0LjY0MDM4MDg1OTM3NUMxMTEuNjI2MjIwNzAzMTI1IDE0LjY0MDM4MDg1OTM3NSAxMTIuNzM3MDYwNTQ2ODc1IDEzLjg2NTIzNDM3NSAxMTMuMDY2NjUwMzkwNjI1IDEyLjU3NzM5MjU3ODEyNUwxMTEuNzk3MTE5MTQwNjI1IDEyLjI3MjIxNjc5Njg3NUMxMTEuNjE0MDEzNjcxODc1IDEzLjAxMDc0MjE4NzUgMTExLjA0NjM4NjcxODc1IDEzLjUwNTEyNjk1MzEyNSAxMTAuMTk3OTk4MDQ2ODc1IDEzLjUwNTEyNjk1MzEyNUMxMDguOTY1MDg3ODkwNjI1IDEzLjUwNTEyNjk1MzEyNSAxMDguMzczMDQ2ODc1IDEyLjQyNDgwNDY4NzUgMTA4LjM3MzA0Njg3NSAxMS4xMjQ3NTU4NTkzNzVDMTA4LjM3MzA0Njg3NSA5LjgwNjM5NjQ4NDM3NSAxMDguOTY1MDg3ODkwNjI1IDguNzI2MDc0MjE4NzUgMTEwLjE5Nzk5ODA0Njg3NSA4LjcyNjA3NDIxODc1QzExMS4wMzQxNzk2ODc1IDguNzI2MDc0MjE4NzUgMTExLjU4OTU5OTYwOTM3NSA5LjIwODI1MTk1MzEyNSAxMTEuNzcyNzA1MDc4MTI1IDkuOTEwMTU2MjVMMTEzLjA0ODMzOTg0Mzc1IDkuNjA0OTgwNDY4NzVDMTEyLjcxMjY0NjQ4NDM3NSA4LjM0MTU1MjczNDM3NSAxMTEuNjA3OTEwMTU2MjUgNy41OTA4MjAzMTI1IDExMC4xOTE4OTQ1MzEyNSA3LjU5MDgyMDMxMjVDMTA4LjI2OTI4NzEwOTM3NSA3LjU5MDgyMDMxMjUgMTA3LjAwNTg1OTM3NSA5LjAwMDczMjQyMTg3NSAxMDcuMDA1ODU5Mzc1IDExLjEyNDc1NTg1OTM3NUMxMDcuMDA1ODU5Mzc1IDEzLjIzMDQ2ODc1IDEwOC4yNjkyODcxMDkzNzUgMTQuNjQwMzgwODU5Mzc1IDExMC4xOTE4OTQ1MzEyNSAxNC42NDAzODA4NTkzNzVaTTExNC41Mzc1OTc2NTYyNSAxNC41SDExNS44ODAzNzEwOTM3NVYxMi4wOTUyMTQ4NDM3NUwxMTYuNTMzNDQ3MjY1NjI1IDExLjQ0MjEzODY3MTg3NUwxMTguODM0NDcyNjU2MjUgMTQuNUgxMjAuNDk0NjI4OTA2MjVMMTE3LjU1ODgzNzg5MDYyNSAxMC42MTgxNjQwNjI1TDEyMC4zMDU0MTk5MjE4NzUgNy42NzYyNjk1MzEyNUgxMTguNjk0MDkxNzk2ODc1TDExNi4wMDI0NDE0MDYyNSAxMC41NTcxMjg5MDYyNUgxMTUuODgwMzcxMDkzNzVWNS40MDU3NjE3MTg3NUgxMTQuNTM3NTk3NjU2MjVaIiBmaWxsPSIjMzMzMzMzIi8+PC9zdmc+')";
+ }
++
++// QuietByte Office (2026-12-25): icon of File > Send by email (web-apps patch 0003); drawn in the theme's icon colour
++.menu__icon.btn-qb-sendmail {
++  background-image: none !important;
++  background-color: var(--icon-normal, #444) !important;
++  -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++  mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++}
+--- a/apps/pdfeditor/main/app/template/FileMenu.template
++++ b/apps/pdfeditor/main/app/template/FileMenu.template
+@@ -9,6 +9,7 @@
+     <li id="fm-btn-save-copy" class="fm-btn"></li>
+     <li id="fm-btn-save-desktop" class="fm-btn"></li>
+     <li id="fm-btn-print-with-preview" class="fm-btn"></li>
++    <li id="fm-btn-qb-sendmail" class="fm-btn"></li>
+     <li id="fm-btn-rename" class="fm-btn"></li>
+     <li id="fm-btn-protect" class="fm-btn"></li>
+     <li class="devider"></li>
+--- a/apps/pdfeditor/main/app/view/FileMenu.js
++++ b/apps/pdfeditor/main/app/view/FileMenu.js
+@@ -179,6 +179,19 @@
+                 dataHintTitle: 'P'
+             });
+ 
++            // QuietByte Office (2026-12-25): Send by email - a new QuietByte Post message with this file (local files in the desktop app)
++            this.miQbSendMail = new Common.UI.MenuItem({
++                el      : $markup.elementById('#fm-btn-qb-sendmail'),
++                action  : 'qb-sendmail',
++                caption : 'Send by email',
++                canFocused: false,
++                dataHint: 1,
++                dataHintDirection: 'left-top',
++                dataHintOffset: [-2, 22],
++                dataHintTitle: 'M',
++                iconCls: 'menu__icon btn-qb-sendmail'
++            });
++
+             this.miPrintWithPreview = new Common.UI.MenuItem({
+                 el      : $markup.elementById('#fm-btn-print-with-preview'),
+                 action  : 'printpreview',
+@@ -338,6 +351,7 @@
+                 this.miSaveCopyAs,
+                 this.miSaveAs,
+                 this.miPrintWithPreview,
++                this.miQbSendMail,
+                 this.miRename,
+                 this.miProtect,
+                 this.miRecent,
+@@ -439,6 +453,7 @@
+             this.miSave[this.mode.showSaveButton && this.mode.canSaveToFile && Common.UI.LayoutManager.isElementVisible('toolbar-file-save') ?'show':'hide']();
+             this.miEdit[!this.mode.isEdit && this.mode.canEdit && this.mode.canRequestEditRights ?'show':'hide']();
+             this.miPrintWithPreview[this.mode.canPrint?'show':'hide']();
++            this.miQbSendMail[(this.mode.isDesktopApp && this.mode.isOffline) ? 'show' : 'hide']();  // QuietByte Office (2026-12-25)
+             this.miRename[(this.mode.canRename && !this.mode.isDesktopApp) ?'show':'hide']();
+             this.miProtect[(this.mode.isSignatureSupport || this.mode.isPasswordSupport) ?'show':'hide']();
+ 
+--- a/apps/pdfeditor/main/app/controller/LeftMenu.js
++++ b/apps/pdfeditor/main/app/controller/LeftMenu.js
+@@ -259,6 +259,9 @@
+                 if ( isopts ) close_menu = false;
+                 else this.clickSaveAsFormat(undefined, undefined, true);
+                 break;
++            case 'qb-sendmail':  // QuietByte Office (2026-12-25): the desktop app opens a new QuietByte Post message with this file
++                window.AscDesktopEditor && window.AscDesktopEditor.execCommand('qb:send-by-email', '');
++                break;
+             case 'print': this.api.asc_Print(new Asc.asc_CDownloadOptions(null, Common.Utils.isChrome || Common.Utils.isOpera || Common.Utils.isGecko && Common.Utils.firefoxVersion>86)); break;
+             case 'exit': Common.NotificationCenter.trigger('goback'); break;
+             case 'edit':
+--- a/apps/pdfeditor/main/resources/less/app.less
++++ b/apps/pdfeditor/main/resources/less/app.less
+@@ -292,3 +292,11 @@
+ #qb-appmark.qb-light {
+     background-image: ~"url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMjQiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAxMjQgMjAiIGZpbGw9Im5vbmUiPjxzdmcgeD0iMCIgeT0iMCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJtcGxiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0YyNUM0NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0QxMUYyQSIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJtcGxwYXBlciIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0U5RUVGNSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI21wbGJnKSIvPjxwYXRoIGQ9Ik0xNTAsMTI0IEgzMTYgTDM4MCwxODggVjM1NiBRMzgwLDM4OCAzNDgsMzg4IEgxODIgUTE1MCwzODggMTUwLDM1NiBaIiBmaWxsPSJ1cmwoI21wbHBhcGVyKSIvPjxwYXRoIGQ9Ik0zMTYsMTI0IFYxNjYgUTMxNiwxODggMzM4LDE4OCBIMzgwIFoiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iI0U1MzUzQSIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTIwNCwyODIgTDI0MiwzMjIgTDMyMCwyNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UwMzUzQSIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+PHBhdGggZD0iTTMwLjgxNTY3MzgyODEyNSAxNC42MjIwNzAzMTI1QzMxLjQwNzcxNDg0Mzc1IDE0LjYyMjA3MDMxMjUgMzEuOTU3MDMxMjUgMTQuNTE4MzEwNTQ2ODc1IDMyLjQ1NzUxOTUzMTI1IDE0LjMyMjk5ODA0Njg3NUwzMy4yMDgyNTE5NTMxMjUgMTUuMjU2ODM1OTM3NUgzNC45NDc3NTM5MDYyNUwzMy42MzU0OTgwNDY4NzUgMTMuNjAyNzgzMjAzMTI1QzM0LjUxNDQwNDI5Njg3NSAxMi44MDkzMjYxNzE4NzUgMzUuMDU3NjE3MTg3NSAxMS41NzAzMTI1IDM1LjA1NzYxNzE4NzUgOS45NTg5ODQzNzVDMzUuMDU3NjE3MTg3NSA2Ljk4NjU3MjI2NTYyNSAzMy4yMjY1NjI1IDUuMjgzNjkxNDA2MjUgMzAuODE1NjczODI4MTI1IDUuMjgzNjkxNDA2MjVDMjguNDA0Nzg1MTU2MjUgNS4yODM2OTE0MDYyNSAyNi41NzM3MzA0Njg3NSA2Ljk4NjU3MjI2NTYyNSAyNi41NzM3MzA0Njg3NSA5Ljk1ODk4NDM3NUMyNi41NzM3MzA0Njg3NSAxMi45MTMwODU5Mzc1IDI4LjQwNDc4NTE1NjI1IDE0LjYyMjA3MDMxMjUgMzAuODE1NjczODI4MTI1IDE0LjYyMjA3MDMxMjVaTTMwLjI0MTk0MzM1OTM3NSAxMS4zNzUgMzEuNDAxNjExMzI4MTI1IDEyLjkwMDg3ODkwNjI1QzMxLjIxODUwNTg1OTM3NSAxMi45NDM2MDM1MTU2MjUgMzEuMDIzMTkzMzU5Mzc1IDEyLjk2ODAxNzU3ODEyNSAzMC44MTU2NzM4MjgxMjUgMTIuOTY4MDE3NTc4MTI1QzI5LjQwNTc2MTcxODc1IDEyLjk2ODAxNzU3ODEyNSAyOC40NjU4MjAzMTI1IDExLjkwNjAwNTg1OTM3NSAyOC40NjU4MjAzMTI1IDkuOTU4OTg0Mzc1QzI4LjQ2NTgyMDMxMjUgOC4wMDU4NTkzNzUgMjkuNDA1NzYxNzE4NzUgNi45Mzc3NDQxNDA2MjUgMzAuODE1NjczODI4MTI1IDYuOTM3NzQ0MTQwNjI1QzMyLjIyNTU4NTkzNzUgNi45Mzc3NDQxNDA2MjUgMzMuMTY1NTI3MzQzNzUgNy45OTk3NTU4NTkzNzUgMzMuMTY1NTI3MzQzNzUgOS45NTg5ODQzNzVDMzMuMTY1NTI3MzQzNzUgMTAuOTUzODU3NDIxODc1IDMyLjkyMTM4NjcxODc1IDExLjcxNjc5Njg3NSAzMi40OTQxNDA2MjUgMTIuMjIzMzg4NjcxODc1TDMxLjgzNDk2MDkzNzUgMTEuMzc1Wk0zOC44NDE3OTY4NzUgMTQuNTg1NDQ5MjE4NzVDMzkuODc5Mzk0NTMxMjUgMTQuNTg1NDQ5MjE4NzUgNDAuNTc1MTk1MzEyNSAxNC4wNDgzMzk4NDM3NSA0MC45NTk3MTY3OTY4NzUgMTMuMDgzOTg0Mzc1TDQwLjk4NDEzMDg1OTM3NSAxNC41SDQyLjcxNzUyOTI5Njg3NVY3LjY3NjI2OTUzMTI1SDQwLjg4MDM3MTA5Mzc1VjExLjYyNTI0NDE0MDYyNUM0MC44ODAzNzEwOTM3NSAxMi41Mjg1NjQ0NTMxMjUgNDAuMzMxMDU0Njg3NSAxMy4wNTM0NjY3OTY4NzUgMzkuNTU1OTA4MjAzMTI1IDEzLjA1MzQ2Njc5Njg3NUMzOC43ODY4NjUyMzQzNzUgMTMuMDUzNDY2Nzk2ODc1IDM4LjMyMjk5ODA0Njg3NSAxMi41NDY4NzUgMzguMzIyOTk4MDQ2ODc1IDExLjY5ODQ4NjMyODEyNVY3LjY3NjI2OTUzMTI1SDM2LjQ5MTk0MzM1OTM3NVYxMi4wMTU4NjkxNDA2MjVDMzYuNDkxOTQzMzU5Mzc1IDEzLjYxNDk5MDIzNDM3NSAzNy40MjU3ODEyNSAxNC41ODU0NDkyMTg3NSAzOC44NDE3OTY4NzUgMTQuNTg1NDQ5MjE4NzVaTTQ0LjI3MzkyNTc4MTI1IDE0LjVINDYuMTA0OTgwNDY4NzVWNy42NzYyNjk1MzEyNUg0NC4yNzM5MjU3ODEyNVpNNDUuMTg5NDUzMTI1IDYuNzg1MTU2MjVDNDUuNzM4NzY5NTMxMjUgNi43ODUxNTYyNSA0Ni4xOTY1MzMyMDMxMjUgNi4zNzAxMTcxODc1IDQ2LjE5NjUzMzIwMzEyNSA1Ljg0NTIxNDg0Mzc1QzQ2LjE5NjUzMzIwMzEyNSA1LjMyNjQxNjAxNTYyNSA0NS43Mzg3Njk1MzEyNSA0LjkwNTI3MzQzNzUgNDUuMTg5NDUzMTI1IDQuOTA1MjczNDM3NUM0NC42MzQwMzMyMDMxMjUgNC45MDUyNzM0Mzc1IDQ0LjE4MjM3MzA0Njg3NSA1LjMyNjQxNjAxNTYyNSA0NC4xODIzNzMwNDY4NzUgNS44NDUyMTQ4NDM3NUM0NC4xODIzNzMwNDY4NzUgNi4zNzAxMTcxODc1IDQ0LjYzNDAzMzIwMzEyNSA2Ljc4NTE1NjI1IDQ1LjE4OTQ1MzEyNSA2Ljc4NTE1NjI1Wk01MC43NDM2NTIzNDM3NSAxNC42MzQyNzczNDM3NUM1Mi4zMzA1NjY0MDYyNSAxNC42MzQyNzczNDM3NSA1My40MTY5OTIxODc1IDEzLjg5NTc1MTk1MzEyNSA1My43NTI2ODU1NDY4NzUgMTIuNzYwNDk4MDQ2ODc1TDUyLjA5MjUyOTI5Njg3NSAxMi40NDkyMTg3NUM1MS44OTcyMTY3OTY4NzUgMTIuOTc0MTIxMDkzNzUgNTEuNDE1MDM5MDYyNSAxMy4yNTQ4ODI4MTI1IDUwLjc3NDE2OTkyMTg3NSAxMy4yNTQ4ODI4MTI1QzQ5Ljg1MjUzOTA2MjUgMTMuMjU0ODgyODEyNSA0OS4yMjk5ODA0Njg3NSAxMi42ODExNTIzNDM3NSA0OS4xODcyNTU4NTkzNzUgMTEuNTY0MjA4OTg0Mzc1SDUzLjg1NjQ0NTMxMjVWMTEuMDUxNTEzNjcxODc1QzUzLjg1NjQ0NTMxMjUgOC43MTk5NzA3MDMxMjUgNTIuNDM0MzI2MTcxODc1IDcuNTkwODIwMzEyNSA1MC42NTIwOTk2MDkzNzUgNy41OTA4MjAzMTI1QzQ4LjY1NjI1IDcuNTkwODIwMzEyNSA0Ny4zNzQ1MTE3MTg3NSA5LjAxOTA0Mjk2ODc1IDQ3LjM3NDUxMTcxODc1IDExLjEyNDc1NTg1OTM3NUM0Ny4zNzQ1MTE3MTg3NSAxMy4yNzkyOTY4NzUgNDguNjU2MjUgMTQuNjM0Mjc3MzQzNzUgNTAuNzQzNjUyMzQzNzUgMTQuNjM0Mjc3MzQzNzVaTTQ5LjE5OTQ2Mjg5MDYyNSAxMC40MTY3NDgwNDY4NzVDNDkuMjcyNzA1MDc4MTI1IDkuNTc0NDYyODkwNjI1IDQ5Ljc5NzYwNzQyMTg3NSA4Ljk3MDIxNDg0Mzc1IDUwLjY3MDQxMDE1NjI1IDguOTcwMjE0ODQzNzVDNTEuNTE4Nzk4ODI4MTI1IDguOTcwMjE0ODQzNzUgNTIuMDAwOTc2NTYyNSA5LjUyNTYzNDc2NTYyNSA1Mi4wOTI1MjkyOTY4NzUgMTAuNDE2NzQ4MDQ2ODc1Wk01OC40OTUxMTcxODc1IDcuNjc2MjY5NTMxMjVINTcuMjE5NDgyNDIxODc1VjYuMDUyNzM0Mzc1SDU1LjM4ODQyNzczNDM3NVY3LjY3NjI2OTUzMTI1SDU0LjQ0ODQ4NjMyODEyNVY5LjA3Mzk3NDYwOTM3NUg1NS4zODg0Mjc3MzQzNzVWMTIuNjYyODQxNzk2ODc1QzU1LjM4ODQyNzczNDM3NSAxMy45MTQwNjI1IDU2LjEzMzA1NjY0MDYyNSAxNC41OTc2NTYyNSA1Ny41MDAyNDQxNDA2MjUgMTQuNTk3NjU2MjVDNTcuODY2NDU1MDc4MTI1IDE0LjU5NzY1NjI1IDU4LjI3NTM5MDYyNSAxNC41NTQ5MzE2NDA2MjUgNTguNjg0MzI2MTcxODc1IDE0LjQzMjg2MTMyODEyNUw1OC40MjE4NzUgMTMuMDU5NTcwMzEyNUM1OC4yODc1OTc2NTYyNSAxMy4wOTYxOTE0MDYyNSA1Ny45ODI0MjE4NzUgMTMuMTM4OTE2MDE1NjI1IDU3Ljg0MjA0MTAxNTYyNSAxMy4xMzg5MTYwMTU2MjVDNTcuMzk2NDg0Mzc1IDEzLjEzODkxNjAxNTYyNSA1Ny4yMTk0ODI0MjE4NzUgMTIuOTM3NSA1Ny4yMTk0ODI0MjE4NzUgMTIuNTA0MTUwMzkwNjI1VjkuMDczOTc0NjA5Mzc1SDU4LjQ5NTExNzE4NzVaTTU5LjcyODAyNzM0Mzc1IDE0LjVINjMuNTY3MTM4NjcxODc1QzY1LjYxNzkxOTkyMTg3NSAxNC41IDY2LjY5MjEzODY3MTg3NSAxMy40MzE4ODQ3NjU2MjUgNjYuNjkyMTM4NjcxODc1IDExLjk5MTQ1NTA3ODEyNUM2Ni42OTIxMzg2NzE4NzUgMTAuNjQyNTc4MTI1IDY1LjcyNzc4MzIwMzEyNSA5LjgzNjkxNDA2MjUgNjQuNzAyMzkyNTc4MTI1IDkuNzg4MDg1OTM3NVY5LjY5NjUzMzIwMzEyNUM2NS42MzYyMzA0Njg3NSA5LjQ4OTAxMzY3MTg3NSA2Ni4zMzgxMzQ3NjU2MjUgOC44MjM3MzA0Njg3NSA2Ni4zMzgxMzQ3NjU2MjUgNy43NDM0MDgyMDMxMjVDNjYuMzM4MTM0NzY1NjI1IDYuMzgyMzI0MjE4NzUgNjUuMzMxMDU0Njg3NSA1LjQwNTc2MTcxODc1IDYzLjMzNTIwNTA3ODEyNSA1LjQwNTc2MTcxODc1SDU5LjcyODAyNzM0Mzc1Wk02MS41ODk1OTk2MDkzNzUgMTIuOTY4MDE3NTc4MTI1VjEwLjUwMjE5NzI2NTYyNUg2My4yNDk3NTU4NTkzNzVDNjQuMTgzNTkzNzUgMTAuNTAyMTk3MjY1NjI1IDY0Ljc3NTYzNDc2NTYyNSAxMS4wNTE1MTM2NzE4NzUgNjQuNzc1NjM0NzY1NjI1IDExLjgxNDQ1MzEyNUM2NC43NzU2MzQ3NjU2MjUgMTIuNTA0MTUwMzkwNjI1IDY0LjI5MzQ1NzAzMTI1IDEyLjk2ODAxNzU3ODEyNSA2My4yMDA5Mjc3MzQzNzUgMTIuOTY4MDE3NTc4MTI1Wk02MS41ODk1OTk2MDkzNzUgOS4yMjY1NjI1VjYuOTI1NTM3MTA5Mzc1SDYzLjA5NzE2Nzk2ODc1QzYzLjk2OTk3MDcwMzEyNSA2LjkyNTUzNzEwOTM3NSA2NC40NTIxNDg0Mzc1IDcuMzc3MTk3MjY1NjI1IDY0LjQ1MjE0ODQzNzUgOC4wNDI0ODA0Njg3NUM2NC40NTIxNDg0Mzc1IDguNzc0OTAyMzQzNzUgNjMuODYwMTA3NDIxODc1IDkuMjI2NTYyNSA2My4wNjA1NDY4NzUgOS4yMjY1NjI1Wk02Ny45MDY3MzgyODEyNSAxNi45MTY5OTIxODc1QzY4LjE2OTE4OTQ1MzEyNSAxNy4wMjA3NTE5NTMxMjUgNjguNjIwODQ5NjA5Mzc1IDE3LjEwMDA5NzY1NjI1IDY5LjEwMzAyNzM0Mzc1IDE3LjEwMDA5NzY1NjI1QzcwLjQ3MDIxNDg0Mzc1IDE3LjEwMDA5NzY1NjI1IDcxLjE5MDQyOTY4NzUgMTYuNDEwNDAwMzkwNjI1IDcxLjYwNTQ2ODc1IDE1LjMwNTY2NDA2MjVMNzQuNTA0NjM4NjcxODc1IDcuNjc2MjY5NTMxMjVINzIuNTgyMDMxMjVMNzEuMzg1NzQyMTg3NSAxMS4yMTYzMDg1OTM3NUM3MS4xOTA0Mjk2ODc1IDExLjgwMjI0NjA5Mzc1IDcxLjAzMTczODI4MTI1IDEyLjM4ODE4MzU5Mzc1IDcwLjg5MTM1NzQyMTg3NSAxMi45OTg1MzUxNTYyNUM3MC43NjMxODM1OTM3NSAxMi4zOTQyODcxMDkzNzUgNzAuNjQxMTEzMjgxMjUgMTEuODA4MzQ5NjA5Mzc1IDcwLjQ1ODAwNzgxMjUgMTEuMjE2MzA4NTkzNzVMNjkuMzEwNTQ2ODc1IDcuNjc2MjY5NTMxMjVINjcuMzYzNTI1MzkwNjI1TDY5LjkyNzAwMTk1MzEyNSAxNC41MTgzMTA1NDY4NzVMNjkuODc4MTczODI4MTI1IDE0Ljg4NDUyMTQ4NDM3NUM2OS43OTg4MjgxMjUgMTUuNTY4MTE1MjM0Mzc1IDY5LjI5MjIzNjMyODEyNSAxNS43OTM5NDUzMTI1IDY4LjU1MzcxMDkzNzUgMTUuNTkyNTI5Mjk2ODc1TDY4LjMyNzg4MDg1OTM3NSAxNS41Mzc1OTc2NTYyNVpNNzguODY4NjUyMzQzNzUgNy42NzYyNjk1MzEyNUg3Ny41OTMwMTc1NzgxMjVWNi4wNTI3MzQzNzVINzUuNzYxOTYyODkwNjI1VjcuNjc2MjY5NTMxMjVINzQuODIyMDIxNDg0Mzc1VjkuMDczOTc0NjA5Mzc1SDc1Ljc2MTk2Mjg5MDYyNVYxMi42NjI4NDE3OTY4NzVDNzUuNzYxOTYyODkwNjI1IDEzLjkxNDA2MjUgNzYuNTA2NTkxNzk2ODc1IDE0LjU5NzY1NjI1IDc3Ljg3Mzc3OTI5Njg3NSAxNC41OTc2NTYyNUM3OC4yMzk5OTAyMzQzNzUgMTQuNTk3NjU2MjUgNzguNjQ4OTI1NzgxMjUgMTQuNTU0OTMxNjQwNjI1IDc5LjA1Nzg2MTMyODEyNSAxNC40MzI4NjEzMjgxMjVMNzguNzk1NDEwMTU2MjUgMTMuMDU5NTcwMzEyNUM3OC42NjExMzI4MTI1IDEzLjA5NjE5MTQwNjI1IDc4LjM1NTk1NzAzMTI1IDEzLjEzODkxNjAxNTYyNSA3OC4yMTU1NzYxNzE4NzUgMTMuMTM4OTE2MDE1NjI1Qzc3Ljc3MDAxOTUzMTI1IDEzLjEzODkxNjAxNTYyNSA3Ny41OTMwMTc1NzgxMjUgMTIuOTM3NSA3Ny41OTMwMTc1NzgxMjUgMTIuNTA0MTUwMzkwNjI1VjkuMDczOTc0NjA5Mzc1SDc4Ljg2ODY1MjM0Mzc1Wk04My4xNDExMTMyODEyNSAxNC42MzQyNzczNDM3NUM4NC43MjgwMjczNDM3NSAxNC42MzQyNzczNDM3NSA4NS44MTQ0NTMxMjUgMTMuODk1NzUxOTUzMTI1IDg2LjE1MDE0NjQ4NDM3NSAxMi43NjA0OTgwNDY4NzVMODQuNDg5OTkwMjM0Mzc1IDEyLjQ0OTIxODc1Qzg0LjI5NDY3NzczNDM3NSAxMi45NzQxMjEwOTM3NSA4My44MTI1IDEzLjI1NDg4MjgxMjUgODMuMTcxNjMwODU5Mzc1IDEzLjI1NDg4MjgxMjVDODIuMjUgMTMuMjU0ODgyODEyNSA4MS42Mjc0NDE0MDYyNSAxMi42ODExNTIzNDM3NSA4MS41ODQ3MTY3OTY4NzUgMTEuNTY0MjA4OTg0Mzc1SDg2LjI1MzkwNjI1VjExLjA1MTUxMzY3MTg3NUM4Ni4yNTM5MDYyNSA4LjcxOTk3MDcwMzEyNSA4NC44MzE3ODcxMDkzNzUgNy41OTA4MjAzMTI1IDgzLjA0OTU2MDU0Njg3NSA3LjU5MDgyMDMxMjVDODEuMDUzNzEwOTM3NSA3LjU5MDgyMDMxMjUgNzkuNzcxOTcyNjU2MjUgOS4wMTkwNDI5Njg3NSA3OS43NzE5NzI2NTYyNSAxMS4xMjQ3NTU4NTkzNzVDNzkuNzcxOTcyNjU2MjUgMTMuMjc5Mjk2ODc1IDgxLjA1MzcxMDkzNzUgMTQuNjM0Mjc3MzQzNzUgODMuMTQxMTEzMjgxMjUgMTQuNjM0Mjc3MzQzNzVaTTgxLjU5NjkyMzgyODEyNSAxMC40MTY3NDgwNDY4NzVDODEuNjcwMTY2MDE1NjI1IDkuNTc0NDYyODkwNjI1IDgyLjE5NTA2ODM1OTM3NSA4Ljk3MDIxNDg0Mzc1IDgzLjA2Nzg3MTA5Mzc1IDguOTcwMjE0ODQzNzVDODMuOTE2MjU5NzY1NjI1IDguOTcwMjE0ODQzNzUgODQuMzk4NDM3NSA5LjUyNTYzNDc2NTYyNSA4NC40ODk5OTAyMzQzNzUgMTAuNDE2NzQ4MDQ2ODc1WiIgZmlsbD0iIzMzMzMzMyIvPjxwYXRoIGQ9Ik05MS4wNjM0NzY1NjI1IDE0LjVIOTIuNDU1MDc4MTI1VjExLjMxMzk2NDg0Mzc1SDk0LjMxMDU0Njg3NUM5Ni40MjIzNjMyODEyNSAxMS4zMTM5NjQ4NDM3NSA5Ny40NzIxNjc5Njg3NSAxMC4wMzgzMzAwNzgxMjUgOTcuNDcyMTY3OTY4NzUgOC4zNTk4NjMyODEyNUM5Ny40NzIxNjc5Njg3NSA2LjY4MTM5NjQ4NDM3NSA5Ni40Mjg0NjY3OTY4NzUgNS40MDU3NjE3MTg3NSA5NC4zMjI3NTM5MDYyNSA1LjQwNTc2MTcxODc1SDkxLjA2MzQ3NjU2MjVaTTkyLjQ1NTA3ODEyNSAxMC4xMzU5ODYzMjgxMjVWNi41OTU5NDcyNjU2MjVIOTQuMTY0MDYyNUM5NS41MTI5Mzk0NTMxMjUgNi41OTU5NDcyNjU2MjUgOTYuMDYyMjU1ODU5Mzc1IDcuMzM0NDcyNjU2MjUgOTYuMDYyMjU1ODU5Mzc1IDguMzU5ODYzMjgxMjVDOTYuMDYyMjU1ODU5Mzc1IDkuMzg1MjUzOTA2MjUgOTUuNTEyOTM5NDUzMTI1IDEwLjEzNTk4NjMyODEyNSA5NC4xNzYyNjk1MzEyNSAxMC4xMzU5ODYzMjgxMjVaTTk4Ljk3OTczNjMyODEyNSAxNC41SDEwMC4zMjI1MDk3NjU2MjVWMTAuMzU1NzEyODkwNjI1QzEwMC4zMjI1MDk3NjU2MjUgOS40NTg0OTYwOTM3NSAxMDEuMDA2MTAzNTE1NjI1IDguODIzNzMwNDY4NzUgMTAxLjk0NjA0NDkyMTg3NSA4LjgyMzczMDQ2ODc1QzEwMi4yMjY4MDY2NDA2MjUgOC44MjM3MzA0Njg3NSAxMDIuNTUwMjkyOTY4NzUgOC44NzI1NTg1OTM3NSAxMDIuNjQ3OTQ5MjE4NzUgOC44OTY5NzI2NTYyNVY3LjYxNTIzNDM3NUMxMDIuNTA3NTY4MzU5Mzc1IDcuNTk2OTIzODI4MTI1IDEwMi4yNTEyMjA3MDMxMjUgNy41Nzg2MTMyODEyNSAxMDIuMDgwMzIyMjY1NjI1IDcuNTc4NjEzMjgxMjVDMTAxLjI4MDc2MTcxODc1IDcuNTc4NjEzMjgxMjUgMTAwLjYwMzI3MTQ4NDM3NSA4LjAzMDI3MzQzNzUgMTAwLjM1MzAyNzM0Mzc1IDguNzc0OTAyMzQzNzVIMTAwLjI3OTc4NTE1NjI1VjcuNjc2MjY5NTMxMjVIOTguOTc5NzM2MzI4MTI1Wk0xMDYuNjgyMzczMDQ2ODc1IDE0LjY0MDM4MDg1OTM3NUMxMDguNjA0OTgwNDY4NzUgMTQuNjQwMzgwODU5Mzc1IDEwOS44NzQ1MTE3MTg3NSAxMy4yMzA0Njg3NSAxMDkuODc0NTExNzE4NzUgMTEuMTI0NzU1ODU5Mzc1QzEwOS44NzQ1MTE3MTg3NSA5LjAwMDczMjQyMTg3NSAxMDguNjA0OTgwNDY4NzUgNy41OTA4MjAzMTI1IDEwNi42ODIzNzMwNDY4NzUgNy41OTA4MjAzMTI1QzEwNC43NTk3NjU2MjUgNy41OTA4MjAzMTI1IDEwMy40OTYzMzc4OTA2MjUgOS4wMDA3MzI0MjE4NzUgMTAzLjQ5NjMzNzg5MDYyNSAxMS4xMjQ3NTU4NTkzNzVDMTAzLjQ5NjMzNzg5MDYyNSAxMy4yMzA0Njg3NSAxMDQuNzU5NzY1NjI1IDE0LjY0MDM4MDg1OTM3NSAxMDYuNjgyMzczMDQ2ODc1IDE0LjY0MDM4MDg1OTM3NVpNMTA2LjY4MjM3MzA0Njg3NSAxMy41MDUxMjY5NTMxMjVDMTA1LjQ0OTQ2Mjg5MDYyNSAxMy41MDUxMjY5NTMxMjUgMTA0Ljg2MzUyNTM5MDYyNSAxMi40MTg3MDExNzE4NzUgMTA0Ljg2MzUyNTM5MDYyNSAxMS4xMjQ3NTU4NTkzNzVDMTA0Ljg2MzUyNTM5MDYyNSA5LjgxMjUgMTA1LjQ0OTQ2Mjg5MDYyNSA4LjcyNjA3NDIxODc1IDEwNi42ODIzNzMwNDY4NzUgOC43MjYwNzQyMTg3NUMxMDcuOTI3NDkwMjM0Mzc1IDguNzI2MDc0MjE4NzUgMTA4LjUxMzQyNzczNDM3NSA5LjgxODYwMzUxNTYyNSAxMDguNTEzNDI3NzM0Mzc1IDExLjEyNDc1NTg1OTM3NUMxMDguNTEzNDI3NzM0Mzc1IDEyLjQxODcwMTE3MTg3NSAxMDcuOTI3NDkwMjM0Mzc1IDEzLjUwNTEyNjk1MzEyNSAxMDYuNjgyMzczMDQ2ODc1IDEzLjUwNTEyNjk1MzEyNVpNMTE0LjIzMjQyMTg3NSAxNC42NDAzODA4NTkzNzVDMTE2LjE1NTAyOTI5Njg3NSAxNC42NDAzODA4NTkzNzUgMTE3LjQyNDU2MDU0Njg3NSAxMy4yMzA0Njg3NSAxMTcuNDI0NTYwNTQ2ODc1IDExLjEyNDc1NTg1OTM3NUMxMTcuNDI0NTYwNTQ2ODc1IDkuMDAwNzMyNDIxODc1IDExNi4xNTUwMjkyOTY4NzUgNy41OTA4MjAzMTI1IDExNC4yMzI0MjE4NzUgNy41OTA4MjAzMTI1QzExMi4zMDk4MTQ0NTMxMjUgNy41OTA4MjAzMTI1IDExMS4wNDYzODY3MTg3NSA5LjAwMDczMjQyMTg3NSAxMTEuMDQ2Mzg2NzE4NzUgMTEuMTI0NzU1ODU5Mzc1QzExMS4wNDYzODY3MTg3NSAxMy4yMzA0Njg3NSAxMTIuMzA5ODE0NDUzMTI1IDE0LjY0MDM4MDg1OTM3NSAxMTQuMjMyNDIxODc1IDE0LjY0MDM4MDg1OTM3NVpNMTE0LjIzMjQyMTg3NSAxMy41MDUxMjY5NTMxMjVDMTEyLjk5OTUxMTcxODc1IDEzLjUwNTEyNjk1MzEyNSAxMTIuNDEzNTc0MjE4NzUgMTIuNDE4NzAxMTcxODc1IDExMi40MTM1NzQyMTg3NSAxMS4xMjQ3NTU4NTkzNzVDMTEyLjQxMzU3NDIxODc1IDkuODEyNSAxMTIuOTk5NTExNzE4NzUgOC43MjYwNzQyMTg3NSAxMTQuMjMyNDIxODc1IDguNzI2MDc0MjE4NzVDMTE1LjQ3NzUzOTA2MjUgOC43MjYwNzQyMTg3NSAxMTYuMDYzNDc2NTYyNSA5LjgxODYwMzUxNTYyNSAxMTYuMDYzNDc2NTYyNSAxMS4xMjQ3NTU4NTkzNzVDMTE2LjA2MzQ3NjU2MjUgMTIuNDE4NzAxMTcxODc1IDExNS40Nzc1MzkwNjI1IDEzLjUwNTEyNjk1MzEyNSAxMTQuMjMyNDIxODc1IDEzLjUwNTEyNjk1MzEyNVpNMTIyLjI5NTE2NjAxNTYyNSA3LjY3NjI2OTUzMTI1SDEyMC43NjkyODcxMDkzNzVWNy4wNzgxMjVDMTIwLjc2OTI4NzEwOTM3NSA2LjQ3OTk4MDQ2ODc1IDEyMS4wMzE3MzgyODEyNSA2LjE1MDM5MDYyNSAxMjEuNjcyNjA3NDIxODc1IDYuMTUwMzkwNjI1QzEyMS45NTMzNjkxNDA2MjUgNi4xNTAzOTA2MjUgMTIyLjE0MjU3ODEyNSA2LjIxMTQyNTc4MTI1IDEyMi4yNzA3NTE5NTMxMjUgNi4yNDgwNDY4NzVMMTIyLjU4MjAzMTI1IDUuMTYxNjIxMDkzNzVDMTIyLjM5ODkyNTc4MTI1IDUuMDk0NDgyNDIxODc1IDEyMS45OTYwOTM3NSA0Ljk3ODUxNTYyNSAxMjEuNDU4OTg0Mzc1IDQuOTc4NTE1NjI1QzEyMC4zNzg2NjIxMDkzNzUgNC45Nzg1MTU2MjUgMTE5LjQyNjUxMzY3MTg3NSA1LjYxOTM4NDc2NTYyNSAxMTkuNDI2NTEzNjcxODc1IDYuODk1MDE5NTMxMjVWNy42NzYyNjk1MzEyNUgxMTguMTMyNTY4MzU5Mzc1VjguNzY4Nzk4ODI4MTI1SDExOS40MjY1MTM2NzE4NzVWMTQuNUgxMjAuNzY5Mjg3MTA5Mzc1VjguNzY4Nzk4ODI4MTI1SDEyMi4yOTUxNjYwMTU2MjVaIiBmaWxsPSIjMzMzMzMzIi8+PC9zdmc+')";
+ }
++
++// QuietByte Office (2026-12-25): icon of File > Send by email (web-apps patch 0003); drawn in the theme's icon colour
++.menu__icon.btn-qb-sendmail {
++  background-image: none !important;
++  background-color: var(--icon-normal, #444) !important;
++  -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++  mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMCAyMCc+PHBhdGggZD0nTTIuNzUgNC43NWgxNC41djEwLjVIMi43NXonIGZpbGw9J25vbmUnIHN0cm9rZT0nYmxhY2snIHN0cm9rZS13aWR0aD0nMS41JyBzdHJva2UtbGluZWpvaW49J3JvdW5kJy8+PHBhdGggZD0nTTMuMjUgNS4yNUwxMCAxMC43NWw2Ljc1LTUuNScgZmlsbD0nbm9uZScgc3Ryb2tlPSdibGFjaycgc3Ryb2tlLXdpZHRoPScxLjUnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnLz48L3N2Zz4=") center / 20px 20px no-repeat;
++}
