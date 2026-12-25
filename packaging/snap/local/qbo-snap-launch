@@ -1,0 +1,14 @@
+#!/bin/bash
+# QuietByte Office in the snap. The mail service (graphite-core) is a systemd user service in the .deb; snaps have
+# none, so it is started here when it isn't answering yet. It keeps running after the suite closes, like the
+# service, and keeps QuietByte Post's mail inside the snap's own folder. Then the same launcher as the .deb.
+PORT=47610
+answering() { (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; }
+if ! answering; then
+  mkdir -p "$SNAP_USER_COMMON"
+  ( cd /opt/quietbyte-office/graphite-mail \
+      && GRAPHITE_CORE_PORT=$PORT XDG_CONFIG_HOME="$SNAP_USER_DATA/.config/quietbyte-office" \
+         setsid /opt/quietbyte-office/graphite-core >>"$SNAP_USER_COMMON/graphite-core.log" 2>&1 < /dev/null & )
+  for _ in $(seq 1 50); do answering && break; sleep 0.1; done
+fi
+exec /opt/quietbyte-office/quietbyte-office "$@"

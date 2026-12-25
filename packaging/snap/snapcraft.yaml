@@ -1,0 +1,130 @@
+# QuietByte Office as a snap (Snap Store name "quietbyte-office", publisher Quiet Byte). Made the way Lobster
+# Browser's snap is: the finished build (here the tested .deb from scripts/package-deb.sh) repackaged, strict
+# confinement on core24 with the GNOME extension. scripts/build-snap.sh <version> fills in @VERSION@, copies this
+# file, packaging/snap/local and the .deb into a small build folder and runs `snapcraft pack` there (LXD).
+#
+# Differences from the .deb: the mail service (graphite-core) is started by the launcher when it isn't answering
+# (snaps have no systemd user services), and QuietByte Post keeps its mail inside the snap's own folder.
+name: quietbyte-office
+title: QuietByte Office
+base: core24
+version: '@VERSION@'
+summary: Documents, spreadsheets, presentations, PDFs and mail in one office suite
+description: |
+  QuietByte Office edits documents (QuietByte Write), spreadsheets (Ledger), presentations (Deck) and
+  PDFs (Proof) in Microsoft Office formats, with mail, calendar and contacts for Microsoft 365 and Gmail
+  (QuietByte Post) next to your documents. Every app has its own window and icon; the QuietByte Office
+  window keeps everything in tabs. File > Send by email starts a new message with the document attached.
+
+  QuietByte Office is a modified version of ONLYOFFICE Desktop Editors 10.0 by Ascensio System SIA
+  (AGPL-3.0), with Graphite Mail as QuietByte Post. It is not made or endorsed by Ascensio System SIA.
+
+  QuietByte Post keeps sign-ins in your system keyring (GNOME Keyring or KWallet). Because the snap is
+  strictly confined, give it access to the keyring once:
+
+      sudo snap connect quietbyte-office:password-manager-service
+
+  Source and issues: https://github.com/quietbytehq/quietbyte-office
+license: AGPL-3.0-only
+icon: local/gui/quietbyte-office.svg
+website: https://github.com/quietbytehq/quietbyte-office
+source-code: https://github.com/quietbytehq/quietbyte-office
+issues: https://github.com/quietbytehq/quietbyte-office/issues
+contact: https://github.com/quietbytehq/quietbyte-office/issues
+
+grade: devel          # stable for the first stable release
+confinement: strict
+compression: lzo      # faster first start than xz, at the cost of a larger download
+
+platforms:
+  amd64:
+
+# The suite's launcher, the providers list and graphite-core use /opt/quietbyte-office, as in the .deb.
+layout:
+  /opt/quietbyte-office:
+    bind: $SNAP/opt/quietbyte-office
+
+plugs:
+  browser-support:
+    allow-sandbox: false   # the editors' Chromium (CEF) needs the browser shared memory rules, not its own sandbox
+
+apps:
+  quietbyte-office:
+    command: bin/qbo-snap-launch
+    desktop: gui/quietbyte-office.desktop
+    extensions: [gnome]
+    plugs: &plugs
+      - audio-playback          # sound and video in presentations
+      - browser-support
+      - cups                    # printing
+      - desktop
+      - desktop-legacy
+      - gsettings
+      - home                    # documents in your home folder
+      - network                 # mail, cloud documents
+      - network-bind            # the local mail service listens on 127.0.0.1:47610
+      - opengl
+      - password-manager-service  # QuietByte Post sign-ins (connect it, see the description)
+      - removable-media         # documents on USB drives (sudo snap connect quietbyte-office:removable-media)
+      - screen-inhibit-control  # no screen saver during a slideshow
+      - unity7
+      - wayland
+      - x11
+  write:
+    command: bin/qbo-snap-launch
+    desktop: gui/quietbyte-write.desktop
+    extensions: [gnome]
+    plugs: *plugs
+  ledger:
+    command: bin/qbo-snap-launch
+    desktop: gui/quietbyte-ledger.desktop
+    extensions: [gnome]
+    plugs: *plugs
+  deck:
+    command: bin/qbo-snap-launch
+    desktop: gui/quietbyte-deck.desktop
+    extensions: [gnome]
+    plugs: *plugs
+  proof:
+    command: bin/qbo-snap-launch
+    desktop: gui/quietbyte-proof.desktop
+    extensions: [gnome]
+    plugs: *plugs
+  post:
+    command: bin/qbo-snap-launch
+    desktop: gui/quietbyte-post.desktop
+    extensions: [gnome]
+    plugs: *plugs
+
+parts:
+  quietbyte-office:
+    plugin: dump
+    source: quietbyte-office.deb
+    source-type: deb
+    # The .deb's dependencies that the GNOME runtime doesn't bring (graphics come from the host via opengl).
+    stage-packages:
+      - libasound2t64
+      - libatk-bridge2.0-0t64
+      - libatk1.0-0t64
+      - libatspi2.0-0t64
+      - libcups2t64
+      - libgstreamer-plugins-base1.0-0
+      - libgstreamer1.0-0
+      - libice6
+      - libnotify4
+      - libnspr4
+      - libnss3
+      - libpulse0
+      - libsm6
+      - libx11-xcb1
+      - libxcb-glx0
+      - libxcb-shape0
+      - libxkbcommon-x11-0
+    prime:
+      - -usr/lib/systemd          # the .deb's user service; the launcher starts graphite-core instead
+      - -usr/bin/quietbyte-office # a link to /opt/... for the .deb; the snap's apps are the commands
+  launcher:
+    plugin: dump
+    source: local
+    organize:
+      qbo-snap-launch: bin/qbo-snap-launch
