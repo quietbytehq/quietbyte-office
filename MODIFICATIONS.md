@@ -94,6 +94,15 @@ Files: apps/common/main/lib/view/Header.js, apps/{documenteditor,spreadsheetedit
 visioeditor}/main/resources/less/app.less
 In the desktop app the editors have no header logo; the title bar starts with the quick-access buttons. Header.js now
 puts an element (#qb-appmark) at the start of that group in desktop windows, and each editor's stylesheet shows its
-QuietByte icon and name there (QuietByte Write, Ledger, Deck, Proof; QuietByte Office for diagrams), with dark text
+QuietByte icon and name there (QuietByte Write, Ledger, Deck, Proof; QuietByte Office for diagrams) in a box of the
+same width in every editor (136 px; the desktop app reserves room for it, patch 0013), with dark text
 when the title bar is light and white text otherwise, decided the same way as ONLYOFFICE's own logo. Not a link.
 Patch: patches/web-apps/0002-quietbyte-app-mark-in-title-bar.patch (after web-apps 0001).
+
+## 0013 - 2026-12-25 - desktop-apps: the editor window's title bar makes room for the app mark
+Files: win-linux/src/windows/ceditorwindow.h (QB_APPMARK_WIDTH), ceditorwindow_p.h, ceditorwindow.cpp
+A separate editor window reserves the left part of its title bar for the editor's quick-access buttons (number of
+buttons x button width) and starts its own draggable caption after that. With the app mark from web-apps 0002 in
+front of the buttons, the last buttons (undo, redo, more) ended up under the caption. The reserved width now includes
+the mark (158 px: 136 px fixed width + margins, the same in every editor).
+Patch: patches/desktop-apps/0013-editor-title-bar-room-for-app-mark.patch.

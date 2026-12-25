@@ -1,0 +1,44 @@
+--- a/win-linux/src/windows/ceditorwindow.h
++++ b/win-linux/src/windows/ceditorwindow.h
+@@ -48,6 +48,10 @@
+ #include <QCoreApplication>
+ 
+ class QSpacerItem;
++// QuietByte Office (2026-12-25): room in the title bar for the app's icon and name, which the editors put before
++// their quick-access buttons (web-apps patch 0002: 136 px + 22 px margins).
++#define QB_APPMARK_WIDTH 158
++
+ class CEditorWindowPrivate;
+ class CEditorWindow : public CWindowPlatform, public CScalingWrapper
+ {
+--- a/win-linux/src/windows/ceditorwindow_p.h
++++ b/win-linux/src/windows/ceditorwindow_p.h
+@@ -396,7 +396,7 @@
+                         if (!usedQuickaccess)
+                             leftBtnsCount = DEFAULT_BTNS_COUNT;
+                         if (auto mainGridLayout = qobject_cast<QGridLayout*>(window->m_pMainPanel->layout())) {
+-                            window->m_pSpacer = new QSpacerItem(int(leftBtnsCount*TOOLBTN_WIDTH*window->m_dpiRatio), 5, QSizePolicy::Fixed, QSizePolicy::Fixed);
++                            window->m_pSpacer = new QSpacerItem(int((leftBtnsCount*TOOLBTN_WIDTH + QB_APPMARK_WIDTH)*window->m_dpiRatio), 5, QSizePolicy::Fixed, QSizePolicy::Fixed);
+                             mainGridLayout->addItem(window->m_pSpacer, 1, 0, Qt::AlignTop);
+                         }
+                     }
+@@ -895,7 +895,7 @@
+             if ( objRoot.contains("quickaccesschanged") ) {
+                 leftBtnsCount = leftBtnsCount + (json.find(L"true") != std::wstring::npos ? 1 : -1);
+                 if (window->m_pSpacer)
+-                    window->m_pSpacer->changeSize(int(TOOLBTN_WIDTH*leftBtnsCount*window->m_dpiRatio), 5, QSizePolicy::Fixed, QSizePolicy::Fixed);
++                    window->m_pSpacer->changeSize(int((TOOLBTN_WIDTH*leftBtnsCount + QB_APPMARK_WIDTH)*window->m_dpiRatio), 5, QSizePolicy::Fixed, QSizePolicy::Fixed);
+                 centerTitle(window->m_dpiRatio);
+             }
+         }
+--- a/win-linux/src/windows/ceditorwindow.cpp
++++ b/win-linux/src/windows/ceditorwindow.cpp
+@@ -525,7 +525,7 @@
+     if (isCustomWindowStyle()) {
+         m_boxTitleBtns->setFixedHeight(int(TOOLBTN_HEIGHT * factor));
+         if (m_pSpacer) {
+-            m_pSpacer->changeSize(int(TOOLBTN_WIDTH*d_ptr->leftButtonsCount()*m_dpiRatio), 5,
++            m_pSpacer->changeSize(int((TOOLBTN_WIDTH*d_ptr->leftButtonsCount() + QB_APPMARK_WIDTH)*m_dpiRatio), 5,
+                                   QSizePolicy::Fixed, QSizePolicy::Fixed);
+         }
+     }
