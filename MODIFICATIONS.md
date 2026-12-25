@@ -88,3 +88,12 @@ Window titles, the task bar and dialogs say QuietByte Office instead of ONLYOFFI
 (WINDOW_NAME) and all data and settings paths stay as they are, so existing settings carry over. The About screen and
 the splash keep the notice that this is a modified version based on ONLYOFFICE by Ascensio System SIA.
 Patch: patches/desktop-apps/0012-quietbyte-office-display-name.patch.
+
+## web-apps 0002 - 2026-12-25 - web-apps: the app's icon and name in the editors' title bar
+Files: apps/common/main/lib/view/Header.js, apps/{documenteditor,spreadsheeteditor,presentationeditor,pdfeditor,
+visioeditor}/main/resources/less/app.less
+In the desktop app the editors have no header logo; the title bar starts with the quick-access buttons. Header.js now
+puts an element (#qb-appmark) at the start of that group in desktop windows, and each editor's stylesheet shows its
+QuietByte icon and name there (QuietByte Write, Ledger, Deck, Proof; QuietByte Office for diagrams), with dark text
+when the title bar is light and white text otherwise, decided the same way as ONLYOFFICE's own logo. Not a link.
+Patch: patches/web-apps/0002-quietbyte-app-mark-in-title-bar.patch (after web-apps 0001).
