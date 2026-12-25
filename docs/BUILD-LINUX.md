@@ -59,3 +59,23 @@ the start screen to `~/build-logs/installtest-shots-<date>/`.
 
 Every change to ONLYOFFICE is a patch in `patches/`, listed with its date in `MODIFICATIONS.md` (required by
 ONLYOFFICE's additional terms). Keep ONLYOFFICE notices and logos unchanged.
+
+## Snap
+
+The snap is made from a tested .deb (same build, nothing compiled again):
+
+```bash
+scripts/package-deb.sh 0.1.0~test14          # dist-pkg/quietbyte-office_0.1.0~test14_amd64.deb
+scripts/build-snap.sh 0.1.0~test14           # dist-pkg/quietbyte-office_0.1.0~test14_amd64.snap (snapcraft, LXD)
+scripts/snap-test.sh dist-pkg/quietbyte-office_0.1.0~test14_amd64.snap ~/build-logs/qbo-snaptest
+```
+
+- packaging/snap/snapcraft.yaml: strict confinement, core24, GNOME extension; six apps (quietbyte-office, write,
+  ledger, deck, proof, post), each with the .deb's menu entry and its launcher options in the command.
+- packaging/snap/local/qbo-snap-launch starts the mail service (graphite-core) when it isn't answering (snaps have
+  no systemd user services); QuietByte Post keeps its mail inside the snap's folder (~/snap/quietbyte-office).
+- After installing: `sudo snap connect quietbyte-office:password-manager-service` (keyring for Post sign-ins), and
+  `:removable-media` for documents on USB drives.
+- scripts/snap-test.sh installs the snap in a fresh Ubuntu 24.04 LXD container (local image alias qbo-u2404:
+  `lxc image copy ubuntu:24.04 local: --alias qbo-u2404`) and checks the Post and Write windows and the mail service.
+- Don't run the snap and the .deb on the same computer at the same time: both use port 47610 for the mail service.

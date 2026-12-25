@@ -190,3 +190,14 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 - test12 (sha256 0a0b4717...): SHOTS=apps all pass again; SHOTS=sendmail: --qb-attach opens only the Post window,
   File > Send by email is in the menu, and on a never-saved document it asks to save first. The message with the
   attachment itself needs a signed-in account (not in the test container): to check on the laptop.
+- Found while making the snap: a document opened through Write/Ledger/Deck/Proof (double-click) came with an extra
+  blank document (--force-use-window adds --new:word unless an argument starts with --edit/--view/--review/--new;
+  Write's Exec also has --new:word). Fixed in the launcher (drops --new:<type> when there is a file) and patch 0016
+  (a plain path counts as a file). test13 = launcher only (still two windows), test14 = both: one window.
+- test14 (sha256 9c2e000a...): open-file check one window, SHOTS=apps all pass, install tests 24.04/26.04.
+- Snap (Phase 6 extra): packaging/snap, scripts/build-snap.sh, scripts/snap-test.sh. quietbyte-office_0.1.0~test14
+  snap (743 MB): installs in a clean 24.04 container, all plugs auto-connect except password-manager-service and
+  removable-media; Post window, mail service started by the launcher, Write window - all pass. Not uploaded: the
+  store name "quietbyte-office" has to be registered and the upload done by Faisal (snapcraft login).
+- Open: DesktopEditors crashes (SIGSEGV, exit 139) when it gets SIGTERM (as at logout with windows open); closing
+  windows quits cleanly. Same in the .deb; check whether upstream ONLYOFFICE 10 does it too.
