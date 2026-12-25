@@ -27,10 +27,15 @@ To remove it: `sudo apt remove quietbyte-office`.
 | **QuietByte Ledger** | A new spreadsheet in its own window |
 | **QuietByte Deck** | A new presentation in its own window |
 | **QuietByte Proof** | The app ready for PDF files. Double-click a PDF, or use Open. |
-| **QuietByte Post** | Your mail, in a Mail tab |
+| **QuietByte Post** | Your mail, in its own window |
 
 They are one program underneath, so they share settings, recent files and your mail. Clicking an icon while
 QuietByte Office is already open uses the running app.
+
+Each app has its own icon in the dock or task bar, as in LibreOffice: Write windows group under the Write icon,
+spreadsheets under Ledger, and so on, and window titles read "Document1.docx — QuietByte Write". What you open from
+the QuietByte Office window stays there as tabs, under the QuietByte Office icon (the start screen's Mail tile opens
+Mail as a tab too). Drag a document's tab out of that window and it moves to its app's icon.
 
 ![Start screen](images/start-screen.png)
 
@@ -71,7 +76,7 @@ xdg-mime default quietbyte-post.desktop x-scheme-handler/mailto
 ```
 
 Test it with `xdg-open mailto:someone@example.com`. If Post is already open, the new message opens in the same
-Mail tab.
+Post window.
 
 ## About and licence
 

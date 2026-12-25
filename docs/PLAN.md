@@ -169,3 +169,15 @@ Target: v0.1 in about 4–6 weeks of part-time work.
   with --shm-size=1g (Docker's 64 MB /dev/shm left them on the loading skeleton); the helper now uses it.
 - Splash on the virtual screen: the page's "drawn" signal arrives ~1 s before the software-rendered screen shows
   it, so a short blank/spinner window remains there; to check on a real laptop.
+
+### 2026-12-25: own dock icon per app, Post window (test9-test11)
+- test9/test10: app name and icon at the top left of every editor window (web-apps 0002, fixed width 136 px);
+  patch 0013 makes the native title bar leave room for it (test9 had hidden Undo/Redo/More). Dark email text fixed in
+  Graphite Mail PR #37 (CEF painted the page white outside the root filter). test10 checked by Faisal: all working.
+- Faisal: all apps showed under one dock icon; each should have its own, while the QuietByte Office icon keeps
+  everything in one tabbed window (LibreOffice + ONLYOFFICE). Post gets its own window too.
+- Patch 0014: per-window WM_CLASS / title / icon (qbwindowid.h) and StartupWMClass in the launchers; Post opens in a
+  presenter-type window of its own; the app keeps running for it and quits when it is the last window.
+- test11 (sha256 73ee630d...): screenshots.sh SHOTS=apps (opens and closes the windows with their own close buttons
+  on a virtual screen): all checks pass - one Post window, Write/Ledger/Deck/Post/Office classes and titles, closing
+  the Office window keeps the others, closing the last window quits.
