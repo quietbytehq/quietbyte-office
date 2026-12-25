@@ -34,6 +34,7 @@ INNER
 cat > "$OUT/apps-inner.sh" <<'INNER'
 # QuietByte Office: which app each window belongs to (dock icon), and that the app quits when its last window
 # closes. Windows are closed with their own close button, as a user would. Run as the test user.
+export LC_ALL=C.UTF-8   # xprop shows the titles as UTF-8, not escaped
 Xvfb :97 -screen 0 1600x1000x24 >/dev/null 2>&1 & XP=$!
 sleep 1; export DISPLAY=:97; cd /tmp
 Q=/opt/quietbyte-office/quietbyte-office
@@ -52,7 +53,7 @@ closebtn() {  # raise the window and click its close button (top right corner of
   xdotool mousemove $(( $1 + $3 - 14 )) $(( $2 + 14 )) click 1
 }
 running() { pgrep -x DesktopEditors >/dev/null && echo yes || echo no; }
-shot() { xwd -root -silent > /tmp/$1.xwd && convert /tmp/$1.xwd /out/$1.png; }
+shot() { xwd -root -silent > /tmp/$1.xwd && convert /tmp/$1.xwd /tmp/$1.png; }   # copied to /out afterwards
 fail=0; check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; fail=1; fi; }
 first() { awk -v c="$1" '$2==c {print $1; exit}' "$2"; }
 
@@ -105,6 +106,7 @@ docker run --rm --cpus=4 --memory=6g --shm-size=1g -e SHOTS="${SHOTS:-}" -e FORC
   apps() {
     command -v xdotool >/dev/null && command -v xprop >/dev/null || apt-get install -y -qq xdotool x11-utils >/dev/null 2>&1
     su tester -c "bash /out/apps-inner.sh" > /out/apps.txt 2>&1 || true
+    cp /tmp/apps-*.png /out/ 2>/dev/null || true
     cat /out/apps.txt
   }
   props() {
