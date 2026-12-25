@@ -67,6 +67,13 @@ in Deck and PDFs in Proof, each in its own window. Other files open in your comp
 **Send later** (Microsoft 365 accounts): the arrow next to Send gives a send time. Microsoft holds the message and
 sends it then, even if your computer is off; deleting it from the Outbox cancels it.
 
+### Send a document by email
+
+In Write, Ledger, Deck or Proof, choose **File > Send by email**. QuietByte Post opens a new message with the
+document attached and its file name as the subject. The saved file is sent, so save first (Ctrl+S) if the document
+is new or has changes; QuietByte Office reminds you. If you are already writing a message in Post, finish or close
+it first. From a terminal or a file manager script: `quietbyte-office --qb-attach=/path/to/file`.
+
 ### Email links
 
 To have email links (mailto:) in your browser and other apps open QuietByte Post with a new message:

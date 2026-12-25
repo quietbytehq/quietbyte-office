@@ -181,3 +181,12 @@ Target: v0.1 in about 4–6 weeks of part-time work.
 - test11 (sha256 73ee630d...): screenshots.sh SHOTS=apps (opens and closes the windows with their own close buttons
   on a virtual screen): all checks pass - one Post window, Write/Ledger/Deck/Post/Office classes and titles, closing
   the Office window keeps the others, closing the last window quits.
+- Graphite PRs #28-#37 checked in the planned order: they merge cleanly; tsc clean, 178 tests pass on the result.
+  Waiting for Faisal to merge.
+- Send by email (Phase 5): web-apps 0003 (File menu item, desktop + local files), patch 0015 (qb:send-by-email,
+  --qb-attach, Post window takes requests after # without reloading), Graphite branch send-by-email (takeHostCompose:
+  ?/#mailto=&attach=, attach only inside the host; 11 new tests, 189 in all) - PR after #28-#37 are merged; on the VM
+  for now as a commit on qbo-integration-113.
+- test12 (sha256 0a0b4717...): SHOTS=apps all pass again; SHOTS=sendmail: --qb-attach opens only the Post window,
+  File > Send by email is in the menu, and on a never-saved document it asks to save first. The message with the
+  attachment itself needs a signed-in account (not in the test container): to check on the laptop.

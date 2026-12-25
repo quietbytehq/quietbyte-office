@@ -22,6 +22,8 @@ mail powered by Graphite Mail.
 - **Send later** (Microsoft 365): the message waits on the server and goes out on time even if the computer is off.
 - **Its own icon for every app.** Write, Ledger, Deck, Proof and Post each have their own window and dock icon, as
   in LibreOffice; the QuietByte Office window keeps everything in tabs under its own icon.
+- **Send by email.** File > Send by email in Write, Ledger, Deck and Proof opens a new QuietByte Post message
+  with the document attached.
 - **Works while open.** Clicking any icon while QuietByte Office is running uses the running app.
 - **QuietByte splash.** A splash screen with a moving five-colour stripe that stays until the start page is on screen.
 - **Clear credits.** The About screen says this is a modified version of ONLYOFFICE by Ascensio System SIA, with
