@@ -11,3 +11,4 @@ MimeType=application/vnd.openxmlformats-officedocument.wordprocessingml.document
 Keywords=document;word;docx;odt;
 StartupNotify=true
 X-QuietByte-Start-Mode=documents
+StartupWMClass=quietbyte-write

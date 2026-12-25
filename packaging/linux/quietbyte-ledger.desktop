@@ -11,3 +11,4 @@ MimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;appli
 Keywords=spreadsheet;sheet;xlsx;ods;
 StartupNotify=true
 X-QuietByte-Start-Mode=spreadsheets
+StartupWMClass=quietbyte-ledger

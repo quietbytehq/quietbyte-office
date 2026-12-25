@@ -11,3 +11,4 @@ MimeType=application/pdf;
 Keywords=pdf;document;
 StartupNotify=true
 X-QuietByte-Start-Mode=pdf
+StartupWMClass=quietbyte-proof

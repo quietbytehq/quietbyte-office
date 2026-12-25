@@ -1,0 +1,311 @@
+--- /dev/null
++++ b/win-linux/src/qbwindowid.h
+@@ -0,0 +1,128 @@
++/*
++ * QuietByte Office (2026-12-25): every window tells the desktop which QuietByte app it belongs to, so each app gets
++ * its own dock / task bar icon, as in LibreOffice: Write, Ledger, Deck and Proof windows, the Post window, and the
++ * tabbed QuietByte Office window. The launchers (quietbyte-*.desktop) carry the same names as StartupWMClass.
++ *
++ * On Linux the editors run on X11 (XWayland on Wayland desktops). Qt gives all windows of a program the same
++ * WM_CLASS, so it is set here per window, together with the window title "<document> — <app name>" (Qt itself would
++ * add the suite name). Other platforms: only the window icon is set.
++ *
++ * Part of QuietByte Office, a modified version of ONLYOFFICE Desktop Editors (AGPL-3.0); see MODIFICATIONS.md.
++ */
++#ifndef QBWINDOWID_H
++#define QBWINDOWID_H
++
++#include <QWidget>
++#include <QEvent>
++#include <QIcon>
++#include <QString>
++#include <QByteArray>
++#include <cstdlib>
++#include "qcefview.h"
++#ifdef __linux__
++# include <QX11Info>
++# include <xcb/xcb.h>
++#endif
++
++namespace QbWindowId
++{
++struct Id {
++    const char * cls;    // WM_CLASS, launcher file name and icon name
++    const char * name;   // shown in the window title
++};
++
++inline Id office() { return {"quietbyte-office", "QuietByte Office"}; }
++inline Id post()   { return {"quietbyte-post",   "QuietByte Post"}; }
++
++inline Id forEditor(AscEditorType t)
++{
++    switch (t) {
++    case AscEditorType::etDocument:           return {"quietbyte-write",  "QuietByte Write"};
++    case AscEditorType::etSpreadsheet:        return {"quietbyte-ledger", "QuietByte Ledger"};
++    case AscEditorType::etPresentation:       return {"quietbyte-deck",   "QuietByte Deck"};
++    case AscEditorType::etPdf:
++    case AscEditorType::etDocumentMasterForm: return {"quietbyte-proof",  "QuietByte Proof"};
++    default:                                  return office();   // diagrams, or not known yet
++    }
++}
++
++class Filter : public QObject
++{
++public:
++    Filter(QWidget * w, Id id) : QObject(w), m_id(id) { setObjectName("qbWindowId"); }
++
++    void set(Id id) { m_id = id; apply(); }
++
++    bool eventFilter(QObject *, QEvent * e) override
++    {
++        switch (e->type()) {
++        case QEvent::WinIdChange:          // the native window was (re)created
++        case QEvent::Show:                 // sent before the window is mapped
++        case QEvent::WindowTitleChange:    // sent after Qt wrote its own title
++            apply();
++            break;
++        default: break;
++        }
++        return false;
++    }
++
++    void apply()
++    {
++#ifdef __linux__
++        QWidget * w = static_cast<QWidget *>(parent());
++        if ( !w || !QX11Info::isPlatformX11() ) return;
++        const xcb_window_t win = static_cast<xcb_window_t>(w->internalWinId());
++        xcb_connection_t * c = QX11Info::connection();
++        if ( !win || !c ) return;
++
++        // WM_CLASS is two strings, instance and class; both carry the app id so GNOME and KDE match the launcher
++        QByteArray wm_class(m_id.cls);
++        wm_class.append('\0').append(m_id.cls).append('\0');
++        xcb_change_property(c, XCB_PROP_MODE_REPLACE, win, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 8,
++                            uint32_t(wm_class.size()), wm_class.constData());
++
++        QString title = w->windowTitle();
++        if ( title == QLatin1String("_") ) title.clear();
++        const QString app = QString::fromUtf8(m_id.name);
++        const QByteArray full = (title.isEmpty() || title.endsWith(app) ? (title.isEmpty() ? app : title)
++                                                                        : title + QString::fromUtf8(" \u2014 ") + app).toUtf8();
++        const xcb_atom_t utf8 = atom(c, "UTF8_STRING"), net_name = atom(c, "_NET_WM_NAME");
++        if ( utf8 != XCB_ATOM_NONE ) {
++            if ( net_name != XCB_ATOM_NONE )
++                xcb_change_property(c, XCB_PROP_MODE_REPLACE, win, net_name, utf8, 8, uint32_t(full.size()), full.constData());
++            xcb_change_property(c, XCB_PROP_MODE_REPLACE, win, XCB_ATOM_WM_NAME, utf8, 8, uint32_t(full.size()), full.constData());
++        }
++        xcb_flush(c);
++#endif
++    }
++
++private:
++#ifdef __linux__
++    static xcb_atom_t atom(xcb_connection_t * c, const char * name)
++    {
++        xcb_intern_atom_reply_t * r = xcb_intern_atom_reply(c, xcb_intern_atom(c, 0, uint16_t(qstrlen(name)), name), nullptr);
++        if ( !r ) return XCB_ATOM_NONE;
++        const xcb_atom_t a = r->atom;
++        free(r);
++        return a;
++    }
++#endif
++    Id m_id;
++};
++
++// Attach to a top-level window, or change the app of a window that has one already.
++inline void attach(QWidget * w, Id id)
++{
++    if ( !w ) return;
++    Filter * f = static_cast<Filter *>(w->findChild<QObject *>(QStringLiteral("qbWindowId"), Qt::FindDirectChildrenOnly));
++    if ( !f ) {
++        f = new Filter(w, id);
++        w->installEventFilter(f);
++    }
++    const QIcon icon = QIcon::fromTheme(QString::fromLatin1(id.cls));
++    if ( !icon.isNull() ) w->setWindowIcon(icon);
++    f->set(id);
++}
++}
++
++#endif // QBWINDOWID_H
+--- a/win-linux/src/windows/ceditorwindow.cpp
++++ b/win-linux/src/windows/ceditorwindow.cpp
+@@ -300,6 +300,8 @@
+     d_ptr.get()->init(panel);
+     m_pMainPanel = createMainPanel(this, d_ptr->panel()->data()->title());
+     setCentralWidget(m_pMainPanel);
++    // QuietByte Office (2026-12-25): the window belongs to QuietByte Write / Ledger / Deck / Proof (own dock icon)
++    QbWindowId::attach(this, QbWindowId::forEditor(d_ptr->panel()->data()->contentType()));
+ #ifdef __linux__
+     if (isCustomWindowStyle()) {
+         CX11Decoration::setTitleWidget(m_boxTitleBtns);
+--- a/win-linux/src/windows/ceditorwindow_p.h
++++ b/win-linux/src/windows/ceditorwindow_p.h
+@@ -43,6 +43,7 @@
+ #include "components/cfullscrwidget.h"
+ #include "components/cmenu.h"
+ #include "defines.h"
++#include "qbwindowid.h"  // QuietByte Office (2026-12-25): own dock icon per app
+ #include "Network/FileTransporter/include/FileTransporter.h"
+ #include <QDir>
+ #include <QUuid>
+@@ -478,6 +479,7 @@
+     void onDocumentType(int id, int type) override
+     {
+         CCefEventsGate::onDocumentType(id, type);
++        QbWindowId::attach(window, QbWindowId::forEditor(panel()->data()->contentType()));  // QuietByte Office (2026-12-25)
+ 
+         if ( /*canExtendTitle() &&*/ window->isCustomWindowStyle() ) {
+             window->m_pMainPanel->setProperty("window", "pretty");
+--- a/win-linux/src/cascapplicationmanagerwrapper.cpp
++++ b/win-linux/src/cascapplicationmanagerwrapper.cpp
+@@ -65,6 +65,12 @@
+ #include "OfficeFileFormats.h"
+ #include "cproviders.h"
+ #include "qbsplash.h"  // QuietByte Office (2026-12-24): the splash waits for the first page
++#include "qbwindowid.h"  // QuietByte Office (2026-12-25): own window and dock icon per app
++
++// QuietByte Office (2026-12-25): QuietByte Post opens in a window of its own. It is a presenter-type window and is
++// kept in m_winsReporter, so it follows theme, scaling and layout changes like the Presenter View. This is the id
++// of its view, -1 while it is closed.
++static int qb_post_view_id = -1;
+ #ifndef __OS_WIN_XP
+ # include "components/cnotification.h"
+ #endif
+@@ -771,14 +777,25 @@
+ 
+             if (switer != m_winsReporter.end() ) {
+                 CPresenterWindow * reporterWindow = switer->second;
++                // QuietByte Office (2026-12-25): the Post window is kept here too
++                const bool qb_post = event->get_SenderId() == qb_post_view_id;
+ 
+                 GET_REGISTRY_USER(reg_user)
+-                reg_user.setValue("repPosition", reporterWindow->normalGeometry());
++                reg_user.setValue(qb_post ? "qbPostPosition" : "repPosition", reporterWindow->normalGeometry());
+ 
+                 reporterWindow->geometry();
+                 delete reporterWindow, reporterWindow = nullptr;
+                 m_winsReporter.erase(switer);
+ 
++                if ( qb_post ) {
++                    // The Post window was the last window: quit, as when the last editor window closes.
++                    qb_post_view_id = -1;
++                    QTimer::singleShot(0, this, [=]() {
++                        if ( m_vecEditors.empty() && (!m_pMainWindow || !m_pMainWindow->isVisible()) && m_closeTarget.empty() )
++                            launchAppClose();
++                    });
++                }
++
+                 return true;
+             }
+         }
+@@ -1328,27 +1345,45 @@
+         // The Mail page reads ?mailto= and starts a new message; the address itself is checked there.
+         const QString qb_query = qb_mailto.empty() ? QString() :
+                 QStringLiteral("?mailto=") + QString::fromLatin1(QUrl::toPercentEncoding(QString::fromStdWString(qb_mailto)));
++        // QuietByte Office (2026-12-25): the Post launcher and email links open Post in a window of its own, with its
++        // own dock icon (the Mail tab of the QuietByte Office window, opened from the start page, stays as it is).
++        // When the Post window is open already, it comes to the front (with the new message, for an email link).
+         QTimer::singleShot(0, &_app, [qb_base, qb_query]{
+             CAscApplicationManagerWrapper& app = CAscApplicationManagerWrapper::getInstance();
+-            app.gotoMainWindow();
+-            CMainWindow * mw = app.mainWindow();
+-            CAscTabWidget * tabs = mw ? mw->tabWidget() : nullptr;
+-            int qb_index = tabs ? tabs->tabIndexByUrl(qb_base) : -1;
+-            if ( qb_index < 0 ) {
+-                if ( mw ) {
+-                    mw->onPortalOpen(Utils::stringifyJson(QJsonObject{
+-                        {"portal", qb_base + qb_query},
+-                        {"provider", "graphite"},
+-                        {"entrypage", "/"},
+-                        {"title", "QuietByte Post"}}));
+-                }
+-            } else {
+-                // Mail is already open: reuse its tab instead of opening a second one.
+-                if ( !qb_query.isEmpty() )
+-                    tabs->panel(qb_index)->cef()->load((qb_base + "/" + qb_query).toStdWString());
+-                mw->toggleButtonMain(false, true);
+-                tabs->setCurrentIndex(qb_index);
+-            }
++            const QString qb_url = qb_base + "/" + qb_query;
++            auto qb_it = app.m_winsReporter.find(qb_post_view_id);
++            if ( qb_post_view_id >= 0 && qb_it != app.m_winsReporter.end() ) {
++                CPresenterWindow * qb_win = qb_it->second;
++                if ( !qb_query.isEmpty() ) {
++                    if ( CCefView * qb_cef = app.GetViewById(qb_post_view_id) )
++                        qb_cef->load(qb_url.toStdWString());
++                }
++                if ( qb_win->windowState() & Qt::WindowMinimized )
++                    qb_win->showNormal();
++                qb_win->bringToTop();
++                return;
++            }
++
++            const QRect qb_scr = QApplication::primaryScreen()->availableGeometry();
++            const double qb_dpi = Utils::getScreenDpiRatio(qb_scr.topLeft());
++            QRect qb_rect{QPoint(0,0), (QSize(1200,800) * qb_dpi).boundedTo(qb_scr.size() - QSize(60,60))};
++            qb_rect.moveCenter(qb_scr.center());
++            GET_REGISTRY_USER(reg_user)
++            const QRect qb_saved = reg_user.value("qbPostPosition").toRect();
++            if ( qb_saved.isValid() && Utils::screenAt(qb_saved.center()) )
++                qb_rect = qb_saved;
++
++            QCefView * qb_view = CAscApplicationManagerWrapper::createViewer(nullptr, CWindowBase::expectedContentSize(qb_rect));
++            qb_view->Create(&app, cvwtSimple);
++            qb_view->GetCefView()->SetExternalCloud(L"graphite");
++            CPresenterWindow * qb_win = new CPresenterWindow(qb_rect, QStringLiteral("QuietByte Post"), qb_view);
++            qb_post_view_id = qb_view->GetCefView()->GetId();
++            app.m_winsReporter[qb_post_view_id] = qb_win;
++            QbWindowId::attach(qb_win, QbWindowId::post());
++            qb_view->GetCefView()->load(qb_url.toStdWString());
++            qb_win->show(false);
++            qb_win->bringToTop();
++            QbSplash::pageReady(1500);
+         });
+     }
+ 
+@@ -1599,7 +1634,10 @@
+     }
+ 
+     handleInputCmd(in_args);
+-    if ( _app.m_vecEditors.empty() && !_app.m_pMainWindow ) {
++    // QuietByte Office (2026-12-25): the Post launcher and email links open only the Post window
++    const bool qb_post_only = std::find_if(in_args.begin(), in_args.end(), [](const std::wstring& a){
++            return a.rfind(L"--open-mail", 0) == 0 || a.rfind(L"mailto:", 0) == 0; }) != in_args.end();
++    if ( _app.m_vecEditors.empty() && !_app.m_pMainWindow && !qb_post_only ) {
+         _app.m_pMainWindow = _app.prepareMainWindow();
+         _app.m_pMainWindow->show(_is_maximized);
+     }
+@@ -1853,6 +1891,11 @@
+ {
+     APP_CAST(_app)
+ 
++    // QuietByte Office (2026-12-25): the Post window closes too; the app quits once its view is gone
++    auto qb_post = _app.m_winsReporter.find(qb_post_view_id);
++    if ( qb_post != _app.m_winsReporter.end() )
++        qb_post->second->close();
++
+     vector<size_t>::const_iterator it = _app.m_vecEditors.begin();
+     while ( it != _app.m_vecEditors.end() ) {
+         _app.closeQueue().enter(sWinTag{CLOSE_QUEUE_WIN_TYPE_EDITOR, size_t(*it)});
+@@ -1918,7 +1961,8 @@
+ 
+         if ( _app.m_vecEditors.empty() ) {
+             if ( !_app.m_pMainWindow || !_app.m_pMainWindow->isVisible() ) {
+-                if ( _app.m_closeTarget.empty() ) {
++                // QuietByte Office (2026-12-25): not while the Post window is open
++                if ( _app.m_closeTarget.empty() && _app.m_winsReporter.find(qb_post_view_id) == _app.m_winsReporter.end() ) {
+                     QTimer::singleShot(0, &_app, &CAscApplicationManagerWrapper::launchAppClose);
+                 }
+             }
+@@ -2869,7 +2913,8 @@
+ 
+ void CAscApplicationManagerWrapper::onMainWindowClose()
+ {
+-    if ( !m_vecEditors.empty() ) {
++    // QuietByte Office (2026-12-25): the app keeps running for an open Post window, as for an open editor window
++    if ( !m_vecEditors.empty() || m_winsReporter.find(qb_post_view_id) != m_winsReporter.end() ) {
+         mainWindow()->hide();
+     } else {
+         launchAppClose();

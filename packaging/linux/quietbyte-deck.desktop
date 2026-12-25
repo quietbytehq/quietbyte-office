@@ -11,3 +11,4 @@ MimeType=application/vnd.openxmlformats-officedocument.presentationml.presentati
 Keywords=presentation;slides;pptx;odp;
 StartupNotify=true
 X-QuietByte-Start-Mode=presentations
+StartupWMClass=quietbyte-deck

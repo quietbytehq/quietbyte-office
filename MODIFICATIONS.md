@@ -106,3 +106,15 @@ buttons x button width) and starts its own draggable caption after that. With th
 front of the buttons, the last buttons (undo, redo, more) ended up under the caption. The reserved width now includes
 the mark (158 px: 136 px fixed width + margins, the same in every editor).
 Patch: patches/desktop-apps/0013-editor-title-bar-room-for-app-mark.patch.
+
+## 0014 - 2026-12-25 - desktop-apps: every app has its own window and dock icon
+Files: win-linux/src/qbwindowid.h (new), windows/ceditorwindow.cpp, windows/ceditorwindow_p.h,
+cascapplicationmanagerwrapper.cpp; packaging/linux/quietbyte-*.desktop (StartupWMClass)
+- Qt gives all windows of the program one WM_CLASS, so the dock showed everything under one icon. Each window now
+  says which app it belongs to (WM_CLASS quietbyte-write / -ledger / -deck / -proof / -post, window title
+  "<document> - QuietByte Write" and so on, window icon), and the launchers carry the same name as StartupWMClass.
+  The tabbed QuietByte Office window keeps quietbyte-office. A document dragged out of the tabs moves to its app.
+- The Post launcher and email links open QuietByte Post in a window of its own (a presenter-type window holding
+  the Graphite Mail page) instead of a tab; a second launch brings it to the front. The Mail tab of the start page
+  is unchanged. The app keeps running while the Post window is open and quits when it was the last window.
+Patch: patches/desktop-apps/0014-own-window-and-dock-icon-per-app.patch.

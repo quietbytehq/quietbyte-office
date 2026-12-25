@@ -11,3 +11,4 @@ MimeType=x-scheme-handler/mailto;
 Keywords=email;mail;mailto;graphite;
 StartupNotify=true
 X-QuietByte-Start-Mode=mail
+StartupWMClass=quietbyte-post
